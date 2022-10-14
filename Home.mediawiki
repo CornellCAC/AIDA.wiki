@@ -12,25 +12,28 @@
 :* All GPU nodes support vector extensions up to AVX-512.
 :* All nodes have hyperthreading turned on.
 
-c00[17-22]: 
+c0017: 
      2x18 core Intel Xeon Skylake 6154 CPUs with base clock 3GHz (turbo up to 3.7GHz)
-
-c0017: x5 GPU/Nvidia Tesla V100 16GB
+     GPU: (5) Nvidia Tesla V100 16GB
      Memory: 754GB
      Swap: 187GB
      /tmp: 700GB
-c00[18-21]: x5 GPU/Nvidia Tesla V100 16GB
+c00[18-21]:
+      2x18 core Intel Xeon Skylake 6154 CPUs with base clock 3GHz (turbo up to 3.7GHz)
+      GPU: (5) Nvidia Tesla V100 16GB
       Memory: 376GB
       Swap: 187GB
       /tmp: 700GB
-c0022: x2 GPU/Nvidia Tesla V100 16GB
+c0022: 
+      2x18 core Intel Xeon Skylake 6154 CPUs with base clock 3GHz (turbo up to 3.7GHz)
+      GPU: (2) Nvidia Tesla V100 16GB
       Memory: 1.5TB 
       Swap: 535GB
       /tmp: 700GB
 
 c00[71-76]:
      2x28 core Intel Xeon Ice Lake Gold 6348 CPUs with base clock 2.6GHz
-     x4 GPU/Nvidia Tesla A100 80GB
+     GPU: (4) Nvidia Tesla A100 80GB
      Memory: 1TB
      Swap: 250GB
      /tmp: 3TB
@@ -41,9 +44,9 @@ c00[71-76]:
 
 ===File Systems===
 ====Home Directories====
-:* Path: ~ OR $HOME OR /home/fs01/<username>
+:* Path: <code><nowiki>~</nowiki></code> OR <code><nowiki>$HOME</nowiki></code> OR <code><nowiki>/home/fs01/<username></nowiki></code>
 :* Users' home directories are located on a NFS export from the AIDA head node; access via 1Gb/10Gb Ethernet.
-:* Most data should go on BeeGFS, but certain things make more sense in your home directory (~):
+:* Most data should go on BeeGFS, but certain things make more sense in your home directory:
 :** Scripts, code, profiles, and other files and user-installed software where this is the assumed location.
 :** Small datasets or low I/O applications that don't benefit from a high-performance filesystem.
 :** Data rarely or never accessed from compute nodes.
@@ -53,13 +56,13 @@ c00[71-76]:
 
 ====BeeGFS====
 :* Parallel File System 
-:* Path: /mnt/beegfs
+:* Path: <code>/mnt/beegfs</code>
 :* Directories: '''bulk''' and '''fast''', each with subdirectories '''mirror''' and '''stripe''' are named for their default storage patterns:
 :** Bulk: HDD storage pool, intended for general data storage and write-based workloads.
 :** Fast: NVMe storage pool, intended for staging data for read-intensive workloads.
 :** Mirror: Data mirrored across two servers; more fault tolerance, but slower writes.
 :** Stripe: Data not mirrored; space efficiency and faster write speed, but less fault tolerance.
-:* Create a subdirectory under /mnt/beegfs/bulk/mirror/ matching your username for most use cases.
+:* Create a subdirectory under <code>/mnt/beegfs/bulk/mirror/</code> matching your username for most use cases.
 :** Use the other directory trees instead for specific access patterns that benefit.
 :** For collaborative projects, use a directory name that clearly indicates the owners and purpose.
 :* All users have access to the BeeGFS file system; use chmod to set appropriate access rules.
@@ -71,16 +74,17 @@ c00[71-76]:
 :* See the [https://www.cac.cornell.edu/wiki/index.php?title=Slurm Slurm documentation page] for details.
 :* Some of the Nvidia A100s have MIG configured.
 :* To list the GPU resources available for scheduling:
-```
-$ sinfo -o "%20N  %10c  %10m  %50G "
-```
-:* See the [https://www.cac.cornell.edu/wiki/index.php?title=Slurm#Requesting_GPUs Requesting GPUs] section for information on how to request GPUs on compute nodes for your jobs:
-:*# <code>--gres=gpu:2g.20gb:<number of MIG devices></code>  to request a number of 2g.20gb MIG devices.
-:*# <code>--gres=gpu:1g.10gb:1</code> to request 1 1g.10gb MIG device. 
-:*# <code>--gres=gpu:a100:1</code> to request entire A100 GPUs.
-:*# <code>--gres=gpu:v100:1</code> to request a single V100 GPU. 
+
+    $ sinfo -o "%20N  %10c  %10m  %50G"
+
+:* See the [https://www.cac.cornell.edu/wiki/index.php?title=Slurm#Requesting_GPUs Requesting GPUs] section for information on how to request GPUs on compute nodes for your jobs (see also <code>-G</code> shorthand and other options in the slurm docs):
+:*# <code><nowiki>--gres=gpu:2g.20gb:<number of MIG devices></nowiki></code> to request a number of 2g.20gb MIG devices.
+:*# <code><nowiki>--gres=gpu:1g.10gb:1</nowiki></code> to request 1 1g.10gb MIG device. 
+:*# <code><nowiki>--gres=gpu:a100:1</nowiki></code> to request entire A100 GPUs.
+:*# <code><nowiki>--gres=gpu:v100:1</nowiki></code> to request a single V100 GPU. 
+:*# <code><nowiki>--gres=gpu:1</nowiki></code> to request a single GPU of any available type. 
 :* Remember, hyperthreading is enabled on the cluster, so Slurm considers each physical core to consist of two logical CPUs.
-:* You can ensure that your MPI tasks uses the full physical core by specifying -c 2 in your slurm job.
+:* You can ensure that your MPI tasks uses the full physical core by specifying <code>-c 2</code> in your slurm job.
 :* Partitions (queues):
 ::{| border="1" cellspacing="0" cellpadding="10"
 ! Name
@@ -102,7 +106,7 @@ $ sinfo -o "%20N  %10c  %10m  %50G "
 
 Set up the working environment for each software package using the module command.  
 The module command will activate dependent modules if there are any. 
-<pre>
+<pre><nowiki>
 To show currently loaded modules:
 $ module list
 
@@ -121,7 +125,7 @@ $ module swap gnu9 intel
 Use "module spider" to find all possible modules and extensions.
 Use "module keyword key1 key2 ..." to search for all possible modules matching
 any of the "keys".
-</pre>
+</nowiki></pre>
 
 == Using Python Virtual Environments ==
 
@@ -131,26 +135,26 @@ python3 (3.6) is installed. Users can manage their own python environment (inclu
 
 You can '''create''' as many virtual environments, each in their own directory, as needed.
 
-* python3: <code>python3 -m venv <your virtual environment directory></code>
+* python3: <code><nowiki>python3 -m venv <your virtual environment directory></nowiki></code>
 
 === Activate Virtual Environment ===
 
 You need to '''activate''' a virtual environment before using it:
 
-<pre>source <your virtual environment directory>/bin/activate</pre>
+<code><nowiki>source <your virtual environment directory>/bin/activate</nowiki></code>
 
 === Install Python Modules Using pip ===
 
 After activating your virtual environment, you can now install python modules for the activated environment:
 
-* It's always a good idea to update <code>pip</code> first: 
-<pre>pip install --upgrade pip</pre>
+* It's always a good idea to update '''pip''' first: 
+<pre><nowiki>pip install --upgrade pip</nowiki></pre>
 
 * Install the module:
-<pre>pip install <module name></pre>
+<pre><nowiki>pip install <module name></nowiki></pre>
 
 * List installed python modules in the environment:
-<pre>pip list modules</pre>
+<pre><nowiki>pip list modules</nowiki></pre>
 
 == Software List ==
 ::{| border="1" cellspacing="0" cellpadding="10"
