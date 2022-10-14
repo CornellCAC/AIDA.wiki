@@ -71,9 +71,9 @@ c00[71-76]:
 :* See the [https://www.cac.cornell.edu/wiki/index.php?title=Slurm Slurm documentation page] for details.
 :* Some of the Nvidia A100s have MIG configured.
 :* To list the GPU resources available for scheduling:
-<pre>
+```
 $ sinfo -o "%20N  %10c  %10m  %50G "
-</pre>
+```
 :* See the [https://www.cac.cornell.edu/wiki/index.php?title=Slurm#Requesting_GPUs Requesting GPUs] section for information on how to request GPUs on compute nodes for your jobs:
 :*# <code>--gres=gpu:2g.20gb:<number of MIG devices></code>  to request a number of 2g.20gb MIG devices.
 :*# <code>--gres=gpu:1g.10gb:1</code> to request 1 1g.10gb MIG device. 
