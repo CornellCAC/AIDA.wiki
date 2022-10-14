@@ -9,8 +9,8 @@
 
 === Hardware  ===
 
-:* All GPU nodes support vector extensions up to AVX-512
-:* All nodes have hyperthreading turned on. 
+:* All GPU nodes support vector extensions up to AVX-512.
+:* All nodes have hyperthreading turned on.
 
 c00[17-22]: 
      2x18 core Intel Xeon Skylake 6154 CPUs with base clock 3GHz (turbo up to 3.7GHz)
@@ -36,8 +36,8 @@ c00[71-76]:
      /tmp: 3TB
 
 === Networking ===
-:* 12 GPU nodes have 100Gb EDR InfiniBand and 10Gb Ethernet
-:* Older Atlas2 nodes have Gigabit Ethernet
+:* 12 GPU nodes have 100Gb EDR InfiniBand and 10Gb Ethernet.
+:* Older Atlas2 nodes have Gigabit Ethernet.
 
 ===File Systems===
 ====Home Directories====
@@ -48,33 +48,33 @@ c00[71-76]:
 :** Small datasets or low I/O applications that don't benefit from a high-performance filesystem.
 :** Data rarely or never accessed from compute nodes.
 :** Applications where client-side caching is important: binaries, libraries, virtual/conda environments, Singularity containers (unless staging to /tmp on compute nodes is feasible).
-:* Data in users' home directories '''are NOT backed up'''. Users are responsible for backing up their own data (Box is a good option).
+:* Data in users' home directories '''are NOT backed up'''; users are responsible for backing up their own data (Box is a good option).
 :* Data not in active use should be archived elsewhere and removed from the cluster.
 
 ====BeeGFS====
 :* Parallel File System 
 :* Path: /mnt/beegfs
-:* Directories: '''bulk''' and '''fast''', each with subdirectories '''mirror''' and '''stripe''', named for their default storage patterns.
-:** Bulk: HDD storage pool, intended for general data storage and write-based workloads. 
+:* Directories: '''bulk''' and '''fast''', each with subdirectories '''mirror''' and '''stripe''' are named for their default storage patterns:
+:** Bulk: HDD storage pool, intended for general data storage and write-based workloads.
 :** Fast: NVMe storage pool, intended for staging data for read-intensive workloads.
-:** Mirror: Data mirrored across two servers; more fault tolerance, but slower writes. 
+:** Mirror: Data mirrored across two servers; more fault tolerance, but slower writes.
 :** Stripe: Data not mirrored; space efficiency and faster write speed, but less fault tolerance.
-:** Recommendation: create a subdirectory under /mnt/beegfs/bulk/mirror/ matching your username for most use cases. 
-:*** Use the other directory trees instead for specific access patterns that benefit. 
-:*** For collaborative projects, use a directory name that clearly indicates the owners and purpose. 
-:* All users have access to the BeeGFS file systems. Use chmod to set appropriate access rules.
-:* Data on BeeGFS '''are NOT backed up'''. Users are responsible for backing up their own data (Box is a good option).
+:* Create a subdirectory under /mnt/beegfs/bulk/mirror/ matching your username for most use cases.
+:** Use the other directory trees instead for specific access patterns that benefit.
+:** For collaborative projects, use a directory name that clearly indicates the owners and purpose.
+:* All users have access to the BeeGFS file system; use chmod to set appropriate access rules.
+:* Data on BeeGFS '''are NOT backed up'''; users are responsible for backing up their own data (Box is a good option).
 :* Data not in active use should be archived elsewhere and removed from the cluster.
 
 ==Scheduler/Partitions (queues)==
-:* The cluster scheduler is Slurm. 
-:* See [[ https://www.cac.cornell.edu/wiki/index.php?title=Slurm Slurm documentation page ]] for details. 
-:* Some of the NVIDIA A100s have MIG configured.
+:* The cluster scheduler is Slurm.
+:* See the [https://www.cac.cornell.edu/wiki/index.php?title=Slurm Slurm documentation page] for details.
+:* Some of the Nvidia A100s have MIG configured.
 :* To list the GPU resources available for scheduling:
 <pre>
 $ sinfo -o "%20N  %10c  %10m  %50G "
 </pre>
-:* See the [[ https://www.cac.cornell.edu/wiki/index.php?title=Slurm#Requesting_GPUs Requesting GPUs ]] section for information on how to request GPUs on compute nodes for your jobs.
+:* See the [https://www.cac.cornell.edu/wiki/index.php?title=Slurm#Requesting_GPUs Requesting GPUs] section for information on how to request GPUs on compute nodes for your jobs:
 :*# <code>--gres=gpu:2g.20gb:<number of MIG devices></code>  to request a number of 2g.20gb MIG devices.
 :*# <code>--gres=gpu:1g.10gb:1</code> to request 1 1g.10gb MIG device. 
 :*# <code>--gres=gpu:a100:1</code> to request entire A100 GPUs.
