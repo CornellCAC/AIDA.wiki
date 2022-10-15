@@ -189,7 +189,7 @@ Build a new image with <code>singularity build</code>, '''which usually must be 
 Run software in the container using <code>singularity run</code>,<code>singularity exec</code>, or <code>singularity shell</code>. Performance will likely be best if you copy the image to local disk on the compute node, or run it from the <code>HOME</code> filesystem (not BeeGFS).
 
 === Software List ===
-::{| border="1" cellspacing="0" cellpadding="10"
+{| border="1" cellspacing="0" cellpadding="10"
 ! Software
 ! Path
 ! Notes
