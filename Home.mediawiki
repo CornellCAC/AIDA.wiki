@@ -1,7 +1,7 @@
 == AIDA General Information ==
 :* Aida is a private cluster with restricted access to members of '''bs54_0001''' and '''rab38_0001''' groups.
 :* Head node:  '''aida.cac.cornell.edu'''   (access via ssh)
-:* Running Rocky 8.5 and built with OpenHPC 2
+:* Running Rocky 8.5 and built with OpenHPC 2 and [https://slurm.schedmd.com/archive/slurm-20.11.9/ Slurm 20.11.9]
 :*  12 GPU nodes restricted to the '''rab38_0001''' group
 :** 6 with V100 GPUs (c0017-c0022)
 :** 6 with A100 GPUs (c0071-c0076)
@@ -42,8 +42,8 @@ c00[71-76]:
 :* 12 GPU nodes have 100Gb EDR InfiniBand and 10Gb Ethernet.
 :* Older Atlas2 nodes have Gigabit Ethernet.
 
-===File Systems===
-====Home Directories====
+=== File Systems ===
+==== Home Directories ====
 :* Path: <code><nowiki>~</nowiki></code> OR <code><nowiki>$HOME</nowiki></code> OR <code><nowiki>/home/fs01/<username></nowiki></code>
 :* Users' home directories are located on a NFS export from the AIDA head node; access via 1Gb/10Gb Ethernet.
 :* Most data should go on BeeGFS, but certain things make more sense in your home directory:
@@ -54,7 +54,7 @@ c00[71-76]:
 :* Data in users' home directories '''are NOT backed up'''; users are responsible for backing up their own data (Box is a good option).
 :* Data not in active use should be archived elsewhere and removed from the cluster.
 
-====BeeGFS====
+==== BeeGFS ====
 :* Parallel File System 
 :* Path: <code>/mnt/beegfs</code>
 :* Directories: '''bulk''' and '''fast''', each with subdirectories '''mirror''' and '''stripe''' are named for their default storage patterns:
@@ -69,8 +69,8 @@ c00[71-76]:
 :* Data on BeeGFS '''are NOT backed up'''; users are responsible for backing up their own data (Box is a good option).
 :* Data not in active use should be archived elsewhere and removed from the cluster.
 
-==Scheduler/Partitions (queues)==
-:* The cluster scheduler is Slurm.
+== Scheduler/Partitions (queues) ==
+:* The cluster scheduler is [https://slurm.schedmd.com/archive/slurm-20.11.9/ Slurm v20.11.9].
 :* See the [https://www.cac.cornell.edu/wiki/index.php?title=Slurm Slurm documentation page] for details.
 :* Some of the Nvidia A100s have MIG configured.
 :* To list the GPU resources available for scheduling:
@@ -100,9 +100,9 @@ c00[71-76]:
 | 168 hours
 |}
 
-==Software==
+== Software ==
 
-===Work with Environment Modules===
+=== Environment Modules (Lmod) ===
 
 Set up the working environment for each software package using the module command.  
 The module command will activate dependent modules if there are any. 
@@ -127,23 +127,27 @@ Use "module keyword key1 key2 ..." to search for all possible modules matching
 any of the "keys".
 </nowiki></pre>
 
-== Using Python Virtual Environments ==
+=== User-Installed Software ===
 
-python3 (3.6) is installed. Users can manage their own python environment (including installing needed modules) using virtual environments. Please see [https://packaging.python.org/guides/installing-using-pip-and-virtual-environments the documentation on virtual environments on python.org] for details.
+A lot of software can be installed in a user's <code>HOME</code> directory without root access, or is easy to build from source. Please check for such options, as well as the virtual environment and container solutions described below before requesting system-wide software installation (unless there are licensing issues).
 
-=== Create Virtual Environment ===
+==== Python Virtual Environments (venv) ====
+
+python3 (3.9) is installed. Users can manage their own python environment (including installing needed modules) using virtual environments. Please see [https://packaging.python.org/guides/installing-using-pip-and-virtual-environments the documentation on virtual environments on python.org] for details.
+
+===== Create Virtual Environment =====
 
 You can '''create''' as many virtual environments, each in their own directory, as needed.
 
 * python3: <code><nowiki>python3 -m venv <your virtual environment directory></nowiki></code>
 
-=== Activate Virtual Environment ===
+===== Activate Virtual Environment =====
 
 You need to '''activate''' a virtual environment before using it:
 
 <code><nowiki>source <your virtual environment directory>/bin/activate</nowiki></code>
 
-=== Install Python Modules Using pip ===
+===== Install Python Modules Using pip =====
 
 After activating your virtual environment, you can now install python modules for the activated environment:
 
@@ -156,7 +160,35 @@ After activating your virtual environment, you can now install python modules fo
 * List installed python modules in the environment:
 <pre><nowiki>pip list modules</nowiki></pre>
 
-== Software List ==
+==== Anaconda (Miniconda) ====
+
+:* Anaconda can be used to maintain custom environments for R, Python, and other software, including alternate interpreter versions and dependencies.
+:* Reference to help decide if Miniconda is enough: https://conda.io/docs/user-guide/install/download.html
+:** NOTE: Consider starting with Miniconda if you do not need a multitude of packages for it will be smaller, faster to install as well as update.
+:* Reference for Anaconda R Essentials: https://conda.io/docs/user-guide/tasks/use-r-with-conda.html
+:* Reference for Linux install: https://conda.io/docs/user-guide/install/linux.html
+:* Please take the tutorials to assist you with your management of conda packages:
+:** https://conda.io/docs/user-guide/tutorials/index.html 
+
+==== Singularity Containers ====
+
+Singularity is a container system similar to Docker, but suitable for running in HPC environments without root access. You might want to use Singularity if:
+
+:* You're using software or dependencies designed for a different Linux distribution or version than the one on AIDA.
+:* Your software is easy to install using a Linux distribution's packaging system, which would require root access.
+:* There's a Docker or Singularity image available from a registry like Nvidia NGC, Docker Hub, Singularity Hub, or from another cluster user with the software you need.
+:* There's a Dockerfile or Singularity recipe that is close to what you need with a few modifications.
+:* You want a reproducible software environment on different systems, or for publication.
+
+Singularity is provided as an environment module; to use it first run <code>module load singularity</code>.
+
+Download an existing image with <code>singularity pull</code>, which doesn't require root access. If multiple people will use the same image, we can publish them in a shared location.
+
+Build a new image with <code>singularity build</code>, '''which usually must be run on an outside machine where you have root access'''. Then you can upload it directly to the cluster to run, or transfer it through a container registry.
+
+Run software in the container using <code>singularity run</code>,<code>singularity exec</code>, or <code>singularity shell</code>. Performance will likely be best if you copy the image to local disk on the compute node, or run it from the <code>HOME</code> filesystem (not BeeGFS).
+
+=== Software List ===
 ::{| border="1" cellspacing="0" cellpadding="10"
 ! Software
 ! Path
@@ -170,6 +202,14 @@ After activating your virtual environment, you can now install python modules fo
 |
 * module load openmpi4/4.1.1 (Loaded by default)
 |}
+
+=== Software Installation Requests ===
+
+Software will generally only be installed system-wide if:
+
+:* It's a simple package install from a standard repository (Rocky, EPEL, OpenHPC-2) with no likely conflicts.
+:* It's required for licensing reasons, subject to additional direct approval by the cluster owner (potentially only the license infrastructure will be installed).
+:* It can't be installed by the mechanisms above, or is version-stable and widely used, with direct approval of the cluster owner. 
 
 ==Help==
 :* Submit questions or requests at [https://www.cac.cornell.edu/help help] or by sending email to: [mailto:help@cac.cornell.edu help@cac.cornell.edu]. Please include AIDA in the subject area.
