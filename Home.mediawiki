@@ -9,38 +9,107 @@
 
 === Hardware  ===
 
-:* All GPU nodes support vector extensions up to AVX-512.
-:* All nodes have hyperthreading turned on.
-
-c0017: 
-     2x18 core Intel Xeon Skylake 6154 CPUs with base clock 3GHz (turbo up to 3.7GHz)
-     GPU: (5) Nvidia Tesla V100 16GB
-     Memory: 754GB
-     Swap: 187GB
-     /tmp: 700GB
-c00[18-21]:
-      2x18 core Intel Xeon Skylake 6154 CPUs with base clock 3GHz (turbo up to 3.7GHz)
-      GPU: (5) Nvidia Tesla V100 16GB
-      Memory: 376GB
-      Swap: 187GB
-      /tmp: 700GB
-c0022: 
-      2x18 core Intel Xeon Skylake 6154 CPUs with base clock 3GHz (turbo up to 3.7GHz)
-      GPU: (2) Nvidia Tesla V100 16GB
-      Memory: 1.5TB 
-      Swap: 535GB
-      /tmp: 700GB
-
-c00[71-76]:
-     2x28 core Intel Xeon Ice Lake Gold 6348 CPUs with base clock 2.6GHz
-     GPU: (4) Nvidia Tesla A100 80GB
-     Memory: 1TB
-     Swap: 250GB
-     /tmp: 3TB
+{| border="1" cellspacing="0" cellpadding="10"
+! Partition
+! Node Names
+! CPU
+! GPU
+! RAM
+! Swap
+! $TMPDIR
+! SIMD
+! Hyperthreading
+|-
+| aida
+| c0017
+| (2) Intel Xeon 6154 (18C @ 3.00GHz)
+| (5) Nvidia V100-16 GB
+| 768 GB
+| 187 GB
+| 700 GB
+| AVX-512
+| On
+|-
+| aida
+| c00[18-21]
+| (2) Intel Xeon 6154 (18C @ 3.00GHz)
+| (5) Nvidia V100-16 GB
+| 384 GB
+| 187 GB
+| 700 GB
+| AVX-512
+| On
+|-
+| aida
+| c0022
+| (2) Intel Xeon 6154 (18C @ 3.00GHz)
+| (2) Nvidia V100-16 GB
+| 1.5 TB
+| 535 GB
+| 700 GB
+| AVX-512
+| On
+|-
+| aida
+| c00[71-76]
+| (2) Intel Xeon 6348 (28C @ 2.60GHz)
+| (4) Nvidia A100-80 GB
+| 1.0 TB
+| 250 GB
+| 3.0 TB
+| AVX-512
+| On
+|-
+| atlas
+| c00[01-12]
+| (2) Intel Xeon X5690 (6C @ 3.46GHz)
+| N/A
+| 96 GB
+| 
+| 
+| SSE 4.2
+| On
+|-
+| atlas
+| c00[13-16,31-58]
+| (2) Intel Xeon X5670 (6C @ 2.93GHz)
+| N/A
+| 48 GB
+| 
+| 
+| SSE 4.2
+| On
+|-
+| atlas
+| c00[59-70]
+| (2) Intel Xeon X5690 (6C @ 3.46GHz)
+| N/A
+| 48 GB
+| 
+| 
+| SSE 4.2
+| On
+|-
+|}
 
 === Networking ===
-:* 12 GPU nodes have 100Gb EDR InfiniBand and 10Gb Ethernet.
-:* Older Atlas2 nodes have Gigabit Ethernet.
+
+{| border="1" cellspacing="0" cellpadding="10"
+! Partition
+! Infiniband
+! Ethernet
+|-
+| aida
+| 100 Gb EDR
+| 10 GbE
+|-
+| atlas
+| N/A*
+| 1 GbE
+|-
+|}
+
+(*) Drivers are no longer available for the QLogic IB cards present.
 
 === File Systems ===
 ==== Home Directories ====
@@ -118,6 +187,8 @@ c00[71-76]:
 | Nodes imported from atlas cluster
 | 28 days
 |}
+
+(*) For any QOS available on this partition.
 
 :* These partitions are heterogeneous. 
 :* Most limits and other scheduling constraints are provided through other mechanisms (QOS, node features, associations).
