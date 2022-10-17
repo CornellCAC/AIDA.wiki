@@ -69,9 +69,12 @@ c00[71-76]:
 :* Data on BeeGFS '''are NOT backed up'''; users are responsible for backing up their own data (Box is a good option).
 :* Data not in active use should be archived elsewhere and removed from the cluster.
 
-== Scheduler/Partitions (queues) ==
+== Scheduler ==
 :* The cluster scheduler is [https://slurm.schedmd.com/archive/slurm-20.11.9/ Slurm v20.11.9].
 :* See the [https://www.cac.cornell.edu/wiki/index.php?title=Slurm Slurm documentation page] for details.
+
+=== Requesting GPUs ===
+
 :* Some of the Nvidia A100s have MIG configured.
 :* To list the GPU resources available for scheduling:
 
@@ -83,22 +86,66 @@ c00[71-76]:
 :*# <code><nowiki>--gres=gpu:a100:1</nowiki></code> to request entire A100 GPUs.
 :*# <code><nowiki>--gres=gpu:v100:1</nowiki></code> to request a single V100 GPU. 
 :*# <code><nowiki>--gres=gpu:1</nowiki></code> to request a single GPU of any available type. 
+
+=== Job Containment === 
+
+:* Cgroups restrict jobs to the requested CPU, RAM, and GPU resources, and terminate all tasks when the job ends.
+:** Jobs will not use additional idle resources on the nodes, and will have a access to swap equal to 20% of the assigned RAM.
+:** Only the requested GPUs (or MIG slices) will be visible, e.g., to <code>nvidia-smi</code>.
+:** You can only '''ssh''' to a compute node if you have a running job, and the shell will run in the context of the job it finds (be careful if you have multiple jobs on the same node).
 :* Remember, hyperthreading is enabled on the cluster, so Slurm considers each physical core to consist of two logical CPUs.
-:* You can ensure that your MPI tasks uses the full physical core by specifying <code>-c 2</code> in your slurm job.
-:* Partitions (queues):
-::{| border="1" cellspacing="0" cellpadding="10"
+:* You can ensure that your MPI tasks use a full physical core each by specifying <code>-c 2</code> in your slurm job.
+
+=== Partitions (Queues) ===
+
+:* There are two partitions (queues), which are used for access control on AIDA:
+{| border="1" cellspacing="0" cellpadding="10"
 ! Name
+! Nodes
+! Access
 ! Description
-! Time Limit
-|-
-| atlas
-| c0011,c0013
-| no limit
+! Max Time Limit*
 |-
 | aida
-| c0022,c0072
-| 168 hours
+| c00[17-22,71-76]
+| rab38_0001 group
+| GPU nodes (V100, A100)
+| 7 days
+|-
+| atlas
+| c00[01-16,31-70]
+| bs54_0001 group
+| Nodes imported from atlas cluster
+| 28 days
 |}
+
+:* These partitions are heterogeneous. 
+:* Most limits and other scheduling constraints are provided through other mechanisms (QOS, node features, associations).
+:* Choose a partition with <code>-p</code>; the default is '''atlas'''.
+
+=== Hardware Features ===
+
+:* If you want your job to run on specific hardware types, you can specify constraints with <code>-C</code>.
+:* Features are defined for each node, reflecting various items that distinguish them: CPU/GPU architecture, previous partition assignments (from Atlas), hardware present, supported instructions, etc.
+:** Use <code><nowiki>sinfo -eo "%35N %10w %10z %10m %150b"</nowiki></code> to see current features describing nodes, which can be used with <code>-C</code>.
+:* Node weights are defined for each node, which will generally cause jobs use the highest-RAM and largest-GPU nodes last.
+
+=== QOS ===
+
+:* Time limits and priority are specified by [https://slurm.schedmd.com/archive/slurm-20.11.9/qos.html QOS].
+:* Each partition has a QOS with default limits, with the prefix <code>p-</code>, i.e., '''p-atlas''' and '''p-aida'''.
+:* The default job QOS for each user is '''normal''', which currently doesn't modify the partition QOS limits in any way; others can be chosen with the <code>-q</code> option.
+:* The '''low''', '''high''', and '''urgent''' QOS get modified priority, and have different time limits; '''high''' is sometimes requested, and '''urgent''' always requires owner permission.
+:* The '''l-low''', '''l-high''', and '''l-urgent''' QOS have longer time limits and are only allowed on the '''atlas''' partition.
+:* Use <code>sacctmgr show qos</code> for a current list of QOS and associated limits, and <code><nowiki>sacctmgr show assoc user=<username> account=bs54_0001</nowiki></code> for your own limits and QOS access.
+
+=== Priority ===
+
+:* The job's QOS determines the overall job priority, and jobs in a higher priority tier will always be selected first for available resources.
+:* A fairshare policy generally causes jobs from users with lower usage to run earlier; use <code>sshare -a -A bs54_0001</code> to see current fairshare values.
+:* The job's age (time queued) also increases priority, so that jobs from high-usage users run eventually.
+:* You can reduce your job's priority voluntarily with the <code>--nice</code> option.
+:* Job size has a minimal effect.
 
 == Software ==
 
