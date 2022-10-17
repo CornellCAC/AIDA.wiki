@@ -342,8 +342,52 @@ Run software in the container using <code>singularity run</code>,<code>singulari
 Software will generally only be installed system-wide if:
 
 :* It's a simple package install from a standard repository (Rocky, EPEL, OpenHPC-2) with no likely conflicts.
+:** Try <code>dnf search</code> as a quick check for package availability.
 :* It's required for licensing reasons, subject to additional direct approval by the cluster owner (potentially only the license infrastructure will be installed).
 :* It can't be installed by the mechanisms above, or is version-stable and widely used, with direct approval of the cluster owner. 
+
+== Migration from Atlas2 ==
+
+=== Home Directories === 
+:* New <code>$HOME</code> directories are empty.
+:* Atlas2 <code>$HOME</code> directories are deprecated:
+:** Mounted under <code>/oldhome/fs01/</code> on the head node only.
+:** Not reachable from compute nodes.
+:** Will be shut down after a transition period (date TBD).
+:* Atlas2 <code>/home/shared/</code> directory is deprecated:
+:** Mounted under <code>/oldhome/oldshared/</code> on the head node only.
+:** Not reachable from compute nodes.
+:** Will be shut down after a transition period (date TBD).
+:* You should not blindly copy everything from the old to the new.
+:** You should update your default .bash_profile and .bashrc as needed (and any other profile/config files).
+:** Probably cleanest to reload your code from git repos and rebuild conda environments from a package list.
+:** Copy the datasets you actively use to BeeGFS (see guidance above).
+:** For other actively used data, see the guidance above for $HOME vs. BeeGFS.
+:** Most other data (inactive/archived) should be deleted or moved to the cloud.
+
+=== Default Shell ===
+
+Default shell for all CAC users is <code>sh</code>, but <code>bash</code> might work better as many tools assume certain features are available. However, <code>chsh</code> can't be used to change it. To change your own default shell (on all CAC clusters), submit a ticket to CAC.
+
+=== Software ===
+
+:* Compilers: gnu9 is now the default.
+:** You likely want to recompile your code from source.
+:* GDAL: removed; install in your own virtual environment (e.g., Anaconda), or use a Singularity container.
+:* Matlab: plan to reinstall after the upgrade.
+:* Many version updates from OpenHPC and Rocky Linux repos.
+:** Check for the software you use to see if anything is missing, or for version issues.
+:* CUDA: version matching current driver is included as an env module (<code>module load cuda</code>); for other versions, install in a virtual environment (e.g., Anaconda), or use a Singularity container (such as from NGC).
+
+=== Scheduler Changes ===
+
+:* Atlas2 partition structure removed:
+:** Use the <code>-C</code> option to select nodes by '''features'''.
+:** Some of the old partition names are included in the feature lists for convenience.
+:* Some changes to QOS and resource and time limits; use commands like <code>sacctmgr</code> to view details.
+:* '''pam_slurm_adopt''' module enabled so that ssh connections to compute nodes will be contained within job allocations.
+:* Infiniband no longer works on the atlas partition; access to <code>$HOME</code> and '''BeeGFS''' is over a single shared Gigabit link.
+:* GPU types enabled for GPU scheduling, i.e., you should generally specify the specific GPU models or MIG slice sizes you want to use.
 
 ==Help==
 :* Submit questions or requests at [https://www.cac.cornell.edu/help help] or by sending email to: [mailto:help@cac.cornell.edu help@cac.cornell.edu]. Please include AIDA in the subject area.
