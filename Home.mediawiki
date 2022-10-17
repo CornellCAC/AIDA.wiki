@@ -12,8 +12,10 @@
 {| border="1" cellspacing="0" cellpadding="10"
 ! Partition
 ! Node Names
-! CPU
-! GPU
+! CPU (Intel)
+! S:C:T
+! Clock
+! GPU (Nvidia)
 ! RAM
 ! Swap
 ! $TMPDIR
@@ -22,8 +24,10 @@
 |-
 | aida
 | c0017
-| (2) Intel Xeon 6154 (18C @ 3.00GHz)
-| (5) Nvidia V100-16 GB
+| Xeon 6154
+| 2:18:2
+| 3.00 GHz
+| (5) V100-16GB
 | 768 GB
 | 187 GB
 | 700 GB
@@ -32,8 +36,10 @@
 |-
 | aida
 | c00[18-21]
-| (2) Intel Xeon 6154 (18C @ 3.00GHz)
-| (5) Nvidia V100-16 GB
+| Xeon 6154
+| 2:18:2
+| 3.00 GHz
+| (5) V100-16GB
 | 384 GB
 | 187 GB
 | 700 GB
@@ -42,8 +48,10 @@
 |-
 | aida
 | c0022
-| (2) Intel Xeon 6154 (18C @ 3.00GHz)
-| (2) Nvidia V100-16 GB
+| Xeon 6154
+| 2:18:2
+| 3.00 GHz
+| (2) V100-16GB
 | 1.5 TB
 | 535 GB
 | 700 GB
@@ -52,8 +60,10 @@
 |-
 | aida
 | c00[71-76]
-| (2) Intel Xeon 6348 (28C @ 2.60GHz)
-| (4) Nvidia A100-80 GB
+| Xeon 6348
+| 2:28:2
+| 2.60 GHz
+| (4) A100-80GB
 | 1.0 TB
 | 250 GB
 | 3.0 TB
@@ -62,7 +72,9 @@
 |-
 | atlas
 | c00[01-12]
-| (2) Intel Xeon X5690 (6C @ 3.46GHz)
+| Xeon X5690
+| 2:6:2
+| 3.46 GHz
 | N/A
 | 96 GB
 | 
@@ -72,7 +84,9 @@
 |-
 | atlas
 | c00[13-16,31-58]
-| (2) Intel Xeon X5670 (6C @ 2.93GHz)
+| Xeon X5670
+| 2:6:2
+| 2.93 GHz
 | N/A
 | 48 GB
 | 
@@ -82,7 +96,9 @@
 |-
 | atlas
 | c00[59-70]
-| (2) Intel Xeon X5690 (6C @ 3.46GHz)
+| Xeon X5690
+| 2:6:2
+| 3.46 GHz
 | N/A
 | 48 GB
 | 
