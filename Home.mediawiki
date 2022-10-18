@@ -165,12 +165,13 @@
 
     $ sinfo -o "%20N  %10c  %10m  %50G"
 
-:* See the [https://www.cac.cornell.edu/wiki/index.php?title=Slurm#Requesting_GPUs Requesting GPUs] section for information on how to request GPUs on compute nodes for your jobs (see also <code>-G</code> shorthand and other options in the slurm docs):
-:*# <code><nowiki>--gres=gpu:2g.20gb:<number of MIG devices></nowiki></code> to request a number of 2g.20gb MIG devices.
-:*# <code><nowiki>--gres=gpu:1g.10gb:1</nowiki></code> to request 1 1g.10gb MIG device. 
-:*# <code><nowiki>--gres=gpu:a100:1</nowiki></code> to request entire A100 GPUs.
-:*# <code><nowiki>--gres=gpu:v100:1</nowiki></code> to request a single V100 GPU. 
-:*# <code><nowiki>--gres=gpu:1</nowiki></code> to request a single GPU of any available type. 
+:* See the [https://www.cac.cornell.edu/wiki/index.php?title=Slurm#Requesting_GPUs Requesting GPUs] section for information on how to request GPUs on compute nodes for your jobs. There are multiple options to do this:
+:** <code><nowiki>-G 1</nowiki></code> to request 1 GPUs of any available type, total for this job (job should be flexible enough to work well with any size GPU).
+:** <code><nowiki>--gres=gpu:v100:<number of devices></nowiki></code> to request a certain number of V100 GPUs per node. 
+:** <code><nowiki>--gpus-per-task 1g.10gb:1</nowiki></code> to request 1 1g.10gb MIG slices per job task.
+:** <code><nowiki>--gpus-per-node 2g.20gb:2</nowiki></code> to request 2 2g.20gb MIG slices per job node. 
+:** <code><nowiki>--gpus a100:2</nowiki></code> to request 2 entire A100 GPUs, total for this job.
+:** See also the other <code><nowiki>--gpu*</nowiki></code> and <code><nowiki>*-per-gpu</nowiki></code> options in the slurm docs, e.g., to request RAM or CPUs proportional to the GPU count.
 
 === Job Containment === 
 
