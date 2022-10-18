@@ -136,7 +136,9 @@
 :** Small datasets or low I/O applications that don't benefit from a high-performance filesystem.
 :** Data rarely or never accessed from compute nodes.
 :** Applications where client-side caching is important: binaries, libraries, virtual/conda environments, Singularity containers (unless staging to /tmp on compute nodes is feasible).
-:* Data in users' home directories '''are NOT backed up'''; users are responsible for backing up their own data (Box is a good option).
+:* Data in users' home directories '''are NOT backed up'''; users are responsible for backing up their own data.
+:** Cornell Box (or another cloud service) is a good option for general data.
+:** COECIS Github (or github.com) is a good option for code and scripts.
 :* Data not in active use should be archived elsewhere and removed from the cluster.
 
 ==== BeeGFS ====
@@ -151,7 +153,9 @@
 :** Use the other directory trees instead for specific access patterns that benefit.
 :** For collaborative projects, use a directory name that clearly indicates the owners and purpose.
 :* All users have access to the BeeGFS file system; use chmod to set appropriate access rules.
-:* Data on BeeGFS '''are NOT backed up'''; users are responsible for backing up their own data (Box is a good option).
+:* Data on BeeGFS '''are NOT backed up'''; users are responsible for backing up their own data.
+:** Cornell Box (or another cloud service) is a good option for general data.
+:** COECIS Github (or github.com) is a good option for code and scripts.
 :* Data not in active use should be archived elsewhere and removed from the cluster.
 
 == Scheduler ==
