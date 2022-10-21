@@ -172,8 +172,8 @@
 :* See the [https://www.cac.cornell.edu/wiki/index.php?title=Slurm#Requesting_GPUs Requesting GPUs] section for information on how to request GPUs on compute nodes for your jobs. There are multiple options to do this:
 :** <code><nowiki>-G 1</nowiki></code> to request 1 GPUs of any available type, total for this job (job should be flexible enough to work well with any size GPU).
 :** <code><nowiki>--gres=gpu:v100:<number of devices></nowiki></code> to request a certain number of V100 GPUs per node. 
-:** <code><nowiki>--gpus-per-task 1g.10gb:1</nowiki></code> to request 1 1g.10gb MIG slices per job task.
-:** <code><nowiki>--gpus-per-node 2g.20gb:2</nowiki></code> to request 2 2g.20gb MIG slices per job node. 
+:** <code><nowiki>--gpus-per-task 1g.10gb:1</nowiki></code> to request 1 1g.10gb MIG instances per job task.
+:** <code><nowiki>--gpus-per-node 2g.20gb:2</nowiki></code> to request 2 2g.20gb MIG instances per job node. 
 :** <code><nowiki>--gpus a100:2</nowiki></code> to request 2 entire A100 GPUs, total for this job.
 :** See also the other <code><nowiki>--gpu*</nowiki></code> and <code><nowiki>*-per-gpu</nowiki></code> options in the slurm docs, e.g., to request RAM or CPUs proportional to the GPU count.
 
@@ -181,7 +181,7 @@
 
 :* Cgroups restrict jobs to the requested CPU, RAM, and GPU resources, and terminate all tasks when the job ends.
 :** Jobs will not use additional idle resources on the nodes, and will have a access to swap equal to 20% of the assigned RAM.
-:** Only the requested GPUs (or MIG slices) will be visible, e.g., to <code>nvidia-smi</code>.
+:** Only the requested GPUs (or MIG instances) will be visible, e.g., to <code>nvidia-smi</code>.
 :** You can only '''ssh''' to a compute node if you have a running job, and the shell will run in the context of the job it finds (be careful if you have multiple jobs on the same node).
 :* Remember, hyperthreading is enabled on the cluster, so Slurm considers each physical core to consist of two logical CPUs.
 :* You can ensure that your MPI tasks use a full physical core each by specifying <code>-c 2</code> in your slurm job.
@@ -410,7 +410,7 @@ Default shell for all CAC users is <code>sh</code>, but <code>bash</code> might 
 :* Some changes to QOS and resource and time limits; use commands like <code>sacctmgr</code> to view details.
 :* '''pam_slurm_adopt''' module enabled so that ssh connections to compute nodes will be contained within job allocations.
 :* Infiniband no longer works on the atlas partition; access to <code>$HOME</code> and '''BeeGFS''' is over a single shared Gigabit link.
-:* GPU types enabled for GPU scheduling, i.e., you should generally specify the specific GPU models or MIG slice sizes you want to use.
+:* GPU types enabled for GPU scheduling, i.e., you should generally specify the specific GPU models or MIG instance sizes you want to use.
 
 ==Help==
 :* Submit questions or requests at [https://www.cac.cornell.edu/help help] or by sending email to: [mailto:help@cac.cornell.edu help@cac.cornell.edu]. Please include AIDA in the subject area.
