@@ -165,6 +165,9 @@
 === Requesting GPUs ===
 
 :* Some of the Nvidia A100s have MIG configured.
+:** MIG instances are intended for single-GPU tasks, especially ones that don't keep a full GPU busy, such as interactive work, debugging, testing, and jobs that only use a GPU some of the time. 
+:** It is recommended not to do GPU-GPU communication on MIG instances.
+:** Pay attention to which sizes are the most useful; they can be reconfigured periodically based on demand.
 :* To list the GPU resources available for scheduling:
 
     $ sinfo -o "%20N  %10c  %10m  %50G"
