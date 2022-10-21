@@ -218,9 +218,23 @@
 === Hardware Features ===
 
 :* If you want your job to run on specific hardware types, you can specify constraints with <code>-C</code>.
-:* Features are defined for each node, reflecting various items that distinguish them: CPU/GPU architecture, previous partition assignments (from Atlas), hardware present, supported instructions, etc.
-:** Use <code><nowiki>sinfo -eo "%35N %10w %10z %10m %150b"</nowiki></code> to see current features describing nodes, which can be used with <code>-C</code>.
+:* Features are defined for each node, reflecting various items that distinguish them:
+:** <code><nowiki>(westmere|skylake|icelake)</nowiki></code>: CPU architecture codename
+:** <code><nowiki>cpu-(x5670|x5690|6154|6348)</nowiki></code>: CPU Model
+:** <code><nowiki>[no-]simd-(sse4|avx2|avx512)</nowiki></code>: SIMD extensions supported (or not supported)
+:** <code><nowiki>(volta|ampere)</nowiki></code>: GPU architecture  codename
+:** <code><nowiki>[no-]gpu-(v100|a100|1g.10gb|2g.20gb|3g.40gb|4g.40gb|7g.80gb)</nowiki></code>: Specific GPU types present (or not)
+:** <code><nowiki>[no-]gpucc-(7.0|8.0)</nowiki></code>: Nvidia compute capability supported (or not)
+:** <code><nowiki>ib-(40g|100g)</nowiki></code>: Infiniband support/speed
+:** <code><nowiki>eth-(1g|10g)</nowiki></code>: Ethernet speed
+:** <code><nowiki>tmp-(hdd|ssd|nvme)</nowiki></code>: $TMPDIR disk type
+:** <code><nowiki>swap-(hdd|ssd|nvme|optane)</nowiki></code>: Swap space disk type
+:** <code><nowiki>(short|long|inter|bigmem)</nowiki></code>: Legacy partition names from Atlas2
+:** <code><nowiki>rack-(1|2|3|4)</nowiki></code>: Physical server location
+:* Use <code><nowiki>sinfo -eo "%35N %10w %10z %10m %230b"</nowiki></code> to see the active features on each node.
 :* Node weights are defined for each node, which will generally cause jobs use the highest-RAM and largest-GPU nodes last.
+
+
 
 === QOS ===
 
