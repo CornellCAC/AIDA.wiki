@@ -289,7 +289,7 @@ A lot of software can be installed in a user's <code>HOME</code> directory witho
 
 ==== Python Virtual Environments (venv) ====
 
-python3 (3.9) is installed. Users can manage their own python environment (including installing needed modules) using virtual environments. Please see [https://packaging.python.org/guides/installing-using-pip-and-virtual-environments the documentation on virtual environments on python.org] for details.
+python3 (3.6) is installed. Users can manage their own python environment (including installing needed modules) using virtual environments. Please see [https://packaging.python.org/guides/installing-using-pip-and-virtual-environments the documentation on virtual environments on python.org] for details.
 
 ===== Create Virtual Environment =====
 
