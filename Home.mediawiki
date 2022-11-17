@@ -352,11 +352,31 @@ Run software in the container using <code>singularity run</code>,<code>singulari
 |-
 | GCC 9.4 || <pre>/opt/ohpc/pub/compiler/gcc/9.4.0/</pre>
 |
-* module load gnu9/9.4.0 (Loaded by default)
+* <code>module load gnu9/9.4.0</code> (Loaded by default)
 |-
-| Open MPI 4.1.1 || <pre>/opt/ohpc/pub/mpi/openmpi4-gnu9/4.1.1</pre>
+| Open MPI 4.1.1 || <pre>/opt/ohpc/pub/mpi/openmpi4-gnu9/4.1.1/</pre>
 |
-* module load openmpi4/4.1.1 (Loaded by default)
+* <code>module load openmpi4/4.1.1</code> (Loaded by default)
+|-
+| CPLEX 22.1 || <pre>/opt/ohpc/pub/software/ibm/ILOG/CPLEX_Studio221/</pre>
+|
+* <code>module load cplex</code>
+|-
+| CUDA 11.7 || <pre>/usr/local/cuda-11.7</pre>
+|
+* <code>module load cuda</code>
+* ''Only one recent version is included for convenience; for specific version needs needs, please install in your own environment.''
+|-
+| Gurobi (license only) || <pre>/opt/ohpc/pub/gurobi</pre>
+|
+* <code>module load gurobi</code>
+* ''Loads license only; please install the software itself in your own environment.''
+* ''We have access to an Academic license, which includes concurrent use as long as it is only used for academic research and/or coursework related to academic studies, and not for any commercial or governmental project.''
+|-
+| Matlab R2022a || <pre>/opt/ohpc/pub/software/matlab/R2022a/</pre>
+|
+* <code>module load matlab</code>
+* ''We have one license currently valid until July 31, 2023. Please be careful to only run one job at a time using Matlab, and coordinate with other users who you know might be using it where possible, as exceeding this might impact users of other clusters. We are hoping it won't be necessary to enforce this through Slurm.''
 |}
 
 === Software Installation Requests ===
@@ -400,7 +420,7 @@ Default shell for all CAC users is <code>sh</code>, but <code>bash</code> might 
 :* Compilers: gnu9 is now the default.
 :** You likely want to recompile your code from source.
 :* GDAL: removed; install in your own virtual environment (e.g., Anaconda), or use a Singularity container.
-:* Matlab: plan to reinstall after the upgrade.
+:* Matlab: <s>plan to reinstall after the upgrade</s> installed.
 :* Many version updates from OpenHPC and Rocky Linux repos.
 :** Check for the software you use to see if anything is missing, or for version issues.
 :* CUDA: version matching current driver is included as an env module (<code>module load cuda</code>); for other versions, install in a virtual environment (e.g., Anaconda), or use a Singularity container (such as from NGC).
