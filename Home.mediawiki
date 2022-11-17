@@ -350,14 +350,6 @@ Run software in the container using <code>singularity run</code>,<code>singulari
 ! Path
 ! Notes
 |-
-| GCC 9.4 || <pre>/opt/ohpc/pub/compiler/gcc/9.4.0/</pre>
-|
-* <code>module load gnu9/9.4.0</code> (Loaded by default)
-|-
-| Open MPI 4.1.1 || <pre>/opt/ohpc/pub/mpi/openmpi4-gnu9/4.1.1/</pre>
-|
-* <code>module load openmpi4/4.1.1</code> (Loaded by default)
-|-
 | CPLEX 22.1 || <pre>/opt/ohpc/pub/software/ibm/ILOG/CPLEX_Studio221/</pre>
 |
 * <code>module load cplex</code>
@@ -366,6 +358,10 @@ Run software in the container using <code>singularity run</code>,<code>singulari
 |
 * <code>module load cuda</code>
 * ''Only one recent version is included for convenience; for specific version needs needs, please install in your own environment.''
+|-
+| GCC 9.4 || <pre>/opt/ohpc/pub/compiler/gcc/9.4.0/</pre>
+|
+* <code>module load gnu9/9.4.0</code> (Loaded by default)
 |-
 | Gurobi (license only) || <pre>/opt/ohpc/pub/gurobi</pre>
 |
@@ -377,6 +373,10 @@ Run software in the container using <code>singularity run</code>,<code>singulari
 |
 * <code>module load matlab</code>
 * ''We have one license currently valid until July 31, 2023. Please be careful to only run one job at a time using Matlab, and coordinate with other users who you know might be using it where possible, as exceeding this might impact users of other clusters. We are hoping it won't be necessary to enforce this through Slurm.''
+|-
+| Open MPI 4.1.1 || <pre>/opt/ohpc/pub/mpi/openmpi4-gnu9/4.1.1/</pre>
+|
+* <code>module load openmpi4/4.1.1</code> (Loaded by default)
 |}
 
 === Software Installation Requests ===
