@@ -406,10 +406,10 @@ Software will generally only be installed system-wide if:
 :** Copy the datasets you actively use to BeeGFS (see guidance above).
 :** For other actively used data, see the guidance above for $HOME vs. BeeGFS.
 :** Most other data (inactive/archived) should be deleted or moved to the cloud.
-:* Atlas2 head node is expected to remain available during a transition period.
-:** Likely more efficient to transfer data to BeeGFS from Atlas2 at this time.
-:** Likely more efficient to transfer data to the cloud from Atlas2 at this time.
-:** New <code>$HOME</code> directories are not reachable from Atlas2, so transfers there should be done from AIDA.
+:* Atlas2 head node <s>is expected to remain available during a transition period</s> will remain inaccessible.
+:** File transfer efficiency not worth the additional complexity and confusion.
+:** Transfers should be done from the AIDA head node.
+:** Please be mindful that excessive traffic from <code>/oldhome/</code> can impact performance of machines on the <code>atlas</code> partition.
 
 === Default Shell ===
 
