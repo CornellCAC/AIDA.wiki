@@ -346,7 +346,7 @@ Run software in the container using <code>singularity run</code>,<code>singulari
 
 Some container images that you might find useful enough without modification are provided in <code>/home/containers/</code>.
 
-:* Nvidia NGC (nvcr.io) [https://docs.nvidia.com/deeplearning/frameworks/support-matrix/index.html frameworks containers] generated with <code><nowiki>singularity pull nvcr.io-nvidia-<name>-<tag>.sif docker://nvcr.io/nvidia/<name>:<tag></nowiki></code>
+:* Nvidia NGC (nvcr.io) frameworks containers generated with <code><nowiki>singularity pull nvcr.io-nvidia-<name>-<tag>.sif docker://nvcr.io/nvidia/<name>:<tag></nowiki></code>
 :** Include versions of [https://catalog.ngc.nvidia.com/orgs/nvidia/containers/pytorch PyTorch], [https://catalog.ngc.nvidia.com/orgs/nvidia/containers/mxnet MXNet], [https://catalog.ngc.nvidia.com/orgs/nvidia/containers/tensorflow TensorFlow] (available combinations of tf1 and tf2 with py2 and py3), and [https://catalog.ngc.nvidia.com/orgs/nvidia/containers/tensorrt TensorRT].
 :** See the [https://docs.nvidia.com/deeplearning/frameworks/support-matrix/index.html Frameworks Containers Support Matrix] for the OS and software details of each image, which are numbered by release month. 
 :** <code>nvidia-ngc/</code> directory contains images with key platform versions:
