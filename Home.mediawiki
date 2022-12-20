@@ -344,7 +344,7 @@ Build a new image with <code>singularity build</code>, '''which usually must be 
 
 Run software in the container using <code>singularity run</code>,<code>singularity exec</code>, or <code>singularity shell</code>. Performance will likely be best if you copy the image to local disk on the compute node, or run it from the <code>HOME</code> filesystem (not BeeGFS). Remember that the container potentially works like a different OS distribution and software stack, even though it can access some host filesystems by default (such as HOME), so be careful about interactions with your existing environment (shell startup files, lmod, Anaconda, venv, etc.). Consider using the <code>-c</code> option or maintaining an environment specific to each container you use.
 
-Some container images that you might find useful enough without modification are provided in <code>/home/containers/</code>.
+Some container images that you might find useful enough without modification are provided in <code>/home/containers/</code> (more can be added on request):
 
 :* Nvidia NGC (nvcr.io) frameworks containers generated with <code><nowiki>singularity pull nvcr.io-nvidia-<name>-<tag>.sif docker://nvcr.io/nvidia/<name>:<tag></nowiki></code>
 :** Include versions of [https://catalog.ngc.nvidia.com/orgs/nvidia/containers/pytorch PyTorch], [https://catalog.ngc.nvidia.com/orgs/nvidia/containers/mxnet MXNet], [https://catalog.ngc.nvidia.com/orgs/nvidia/containers/tensorflow TensorFlow] (available combinations of tf1 and tf2 with py2 and py3), and [https://catalog.ngc.nvidia.com/orgs/nvidia/containers/tensorrt TensorRT].
