@@ -342,7 +342,19 @@ Download an existing image with <code>singularity pull</code>, which doesn't req
 
 Build a new image with <code>singularity build</code>, '''which usually must be run on an outside machine where you have root access'''. Then you can upload it directly to the cluster to run, or transfer it through a container registry.
 
-Run software in the container using <code>singularity run</code>,<code>singularity exec</code>, or <code>singularity shell</code>. Performance will likely be best if you copy the image to local disk on the compute node, or run it from the <code>HOME</code> filesystem (not BeeGFS).
+Run software in the container using <code>singularity run</code>,<code>singularity exec</code>, or <code>singularity shell</code>. Performance will likely be best if you copy the image to local disk on the compute node, or run it from the <code>HOME</code> filesystem (not BeeGFS). Remember that the container potentially works like a different OS distribution and software stack, even though it can access some host filesystems by default (such as HOME), so be careful about interactions with your existing environment (shell startup files, lmod, Anaconda, venv, etc.). Consider using the <code>-c</code> option or maintaining an environment specific to each container you use.
+
+Some container images that you might find useful enough without modification are provided in <code>/home/containers/</code>.
+
+:* Nvidia NGC (nvcr.io) [https://docs.nvidia.com/deeplearning/frameworks/support-matrix/index.html frameworks containers] generated with <code><nowiki>singularity pull nvcr.io-nvidia-<name>-<tag>.sif docker://nvcr.io/nvidia/<name>:<tag></nowiki></code>
+:** Include versions of [https://catalog.ngc.nvidia.com/orgs/nvidia/containers/pytorch PyTorch], [https://catalog.ngc.nvidia.com/orgs/nvidia/containers/mxnet MXNet], [https://catalog.ngc.nvidia.com/orgs/nvidia/containers/tensorflow TensorFlow] (available combinations of tf1 and tf2 with py2 and py3), and [https://catalog.ngc.nvidia.com/orgs/nvidia/containers/tensorrt TensorRT].
+:** See the [https://docs.nvidia.com/deeplearning/frameworks/support-matrix/index.html Frameworks Containers Support Matrix] for the OS and software details of each image, which are numbered by release month. 
+:** <code>nvidia-ngc/</code> directory contains images with key platform versions:
+:*** '''19.06''' versions are the latest available based on Ubuntu 16.04.
+:*** '''20.11''' versions are the latest available based on Ubuntu 18.04.
+:*** '''22.08''' versions are the latest available with CUDA 11.7, which is fully supported by the installed Nvidia driver version (515.48.07). It's based on Ubuntu 20.04.
+:** <code>nvidia-ngc-compat/</code> directory contains images that have newer CUDA than is supported by the installed driver, and will use forward compatibility (may not support all features):
+:*** '''22.12''' versions are based on Ubuntu 20.04 and CUDA 11.8.
 
 === Software List ===
 {| border="1" cellspacing="0" cellpadding="10"
