@@ -184,8 +184,13 @@
 
 :* [https://slurm.schedmd.com/archive/slurm-20.11.9/cgroups.html Cgroups] restrict jobs to the requested CPU, RAM, and GPU resources, and terminate all tasks when the job ends.
 :** Jobs will not use additional idle resources on the nodes, and will have a access to swap equal to 20% of the assigned RAM.
+:** If you don't request enough CPUs, your threads will still be restricted to the requested core count rather than spreading out and competing with other jobs. If you use multi-task jobs, keep in mind that <code>srun --pty</code> will generally grab all the allocated CPUs, while by default the allocated CPUs will be divided up among subtasks in terms of affinity (you can control this with <code>srun --cpu-bind=</code> options). 
+:** Disk cache for the files you use, memory fragmentation, etc., count towards RAM usage, so you might need more than you think; allocation of more RAM will fail or the kernel will start killing your processes if RAM is over-committed.
 :** Only the requested GPUs (or MIG instances) will be visible, e.g., to <code>nvidia-smi</code>.
-:** You can only '''ssh''' to a compute node if you have a running job, and the shell will run in the context of the job it finds (be careful if you have multiple jobs on the same node).
+:** You can only <code>ssh</code> to a compute node if you have a running job, and the shell will run in the context of the job it finds (be careful if you have multiple jobs on the same node).
+:** You can run additional tasks in the context of an existing job (including an interactive shell) with <code><nowiki>srun --jobid <id></nowiki></code>.
+:*** This will assign specific resources from the job allocation by default, and in the case <code>--pty</code> it will want to allocate all of the resources. 
+:*** You will generally want to request to oversubscribe the job's resources with <code>-s</code> and specifically not allocate GPUs or other GRES to the new task with something like <code>--gres=none</code> or <code>-G 0</code>.
 :* Remember, hyperthreading is enabled on the cluster, so Slurm considers each physical core to consist of two logical CPUs.
 :* You can ensure that your MPI tasks use a full physical core each by specifying <code>-c 2</code> in your slurm job.
 :* Many tasks will perform best by requesting 2 CPUs per thread in the job (with an appropriate combination of <code>-c</code> and <code>-n</code> values, depending on program structure).
@@ -265,6 +270,17 @@
 :** [https://slurm.schedmd.com/archive/slurm-20.11.9/qos.html QOS]
 :** [https://slurm.schedmd.com/archive/slurm-20.11.9/priority_multifactor3.html Fair-share algorithm]
 :** Commands: [https://slurm.schedmd.com/archive/slurm-20.11.9/sacctmgr.html sacctmgr], [https://slurm.schedmd.com/archive/slurm-20.11.9/sbatch.html sbatch], [https://slurm.schedmd.com/archive/slurm-20.11.9/scontrol.html scontrol], [https://slurm.schedmd.com/archive/slurm-20.11.9/sprio.html sprio], [https://slurm.schedmd.com/archive/slurm-20.11.9/sshare.html sshare]
+
+=== Resource Limits ===
+
+:* There are resource limits configured at the partition, QOS, and association (e.g., individual user) level. In most cases, the most restrictive value out of all of these applies.
+:* Walltime limits vary across QOS and partitions.
+:* Resource limits will be added as needed; at times they have included:
+:** <code>GrpTRES</code>: Total GPU or other resources in use at once for a user (or other grouping).
+:** <code>GrpTRESRunMins</code>: Combines resources and remaining walltime so that larger-resource jobs must have shorter (remaining) walltimes.
+:** <code>MaxJobsAccrue</code>: Number of queued jobs that can accrue age priority.
+:** <code>MaxJobs</code>: Number of jobs that can be running at once.
+:* Get info on current limits with <code>scontrol show part</code>, <code>sacctmgr show qos</code>, <code>scontrol show assoc</code>, and <code>sacctmgr show assoc</code>.
 
 == Software ==
 
