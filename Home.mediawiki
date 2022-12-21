@@ -449,4 +449,18 @@ Default shell for all CAC users is <code>sh</code>, but <code>bash</code> might 
 
 ==Help==
 :* Submit questions or requests at [https://www.cac.cornell.edu/help help] or by sending email to: [mailto:help@cac.cornell.edu help@cac.cornell.edu]. Please include AIDA in the subject area.
+:* Password resets and changes: https://www.cac.cornell.edu/services/myacct.aspx
+
+=== Account requests ===
+
+To request an account on AIDA with prior permission of the cluster owner, fill out the CAC userid request form for the project:
+
+:* https://www.cac.cornell.edu/services/external/RequestCACid.aspx?ProjectID=bs54_0001
+
+For access to the GPU resources (aida partition), first request access to AIDA using the form above (if you haven't already). Then request additional access with the very similar form (Cornell NetID users only):
+
+:* https://www.cac.cornell.edu/services/external/RequestCACid.aspx?ProjectID=rab38_0001
+
+For users without a NetID, a ticket must be submitted to CAC to have the user added to the rab38_0001 group manually (once they have an AIDA account).
+
 
