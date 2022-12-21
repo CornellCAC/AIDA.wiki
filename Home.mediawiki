@@ -168,7 +168,7 @@
 :** MIG instances are intended for single-GPU tasks, especially ones that don't keep a full GPU busy, such as interactive work, debugging, testing, and jobs that only use a GPU some of the time. 
 :** It is recommended not to do GPU-GPU communication on MIG instances.
 :** Pay attention to which sizes are the most useful; they can be reconfigured periodically based on demand.
-:* To list the GPU resources available for scheduling:
+:* Use [https://slurm.schedmd.com/archive/slurm-20.11.9/sinfo.html sinfo] to list the GPU resources available for scheduling:
 
     $ sinfo -o "%20N  %10c  %10m  %50G"
 
@@ -182,12 +182,13 @@
 
 === Job Containment === 
 
-:* Cgroups restrict jobs to the requested CPU, RAM, and GPU resources, and terminate all tasks when the job ends.
+:* [https://slurm.schedmd.com/archive/slurm-20.11.9/cgroups.html Cgroups] restrict jobs to the requested CPU, RAM, and GPU resources, and terminate all tasks when the job ends.
 :** Jobs will not use additional idle resources on the nodes, and will have a access to swap equal to 20% of the assigned RAM.
 :** Only the requested GPUs (or MIG instances) will be visible, e.g., to <code>nvidia-smi</code>.
 :** You can only '''ssh''' to a compute node if you have a running job, and the shell will run in the context of the job it finds (be careful if you have multiple jobs on the same node).
 :* Remember, hyperthreading is enabled on the cluster, so Slurm considers each physical core to consist of two logical CPUs.
 :* You can ensure that your MPI tasks use a full physical core each by specifying <code>-c 2</code> in your slurm job.
+:* Many tasks will perform best by requesting 2 CPUs per thread in the job (with an appropriate combination of <code>-c</code> and <code>-n</code> values, depending on program structure).
 
 === Partitions (Queues) ===
 
@@ -244,17 +245,26 @@
 :* Time limits and priority are specified by [https://slurm.schedmd.com/archive/slurm-20.11.9/qos.html QOS].
 :* Each partition has a QOS with default limits, with the prefix <code>p-</code>, i.e., '''p-atlas''' and '''p-aida'''.
 :* The default job QOS for each user is '''normal''', which currently doesn't modify the partition QOS limits in any way; others can be chosen with the <code>-q</code> option.
-:* The '''low''', '''high''', and '''urgent''' QOS get modified priority, and have different time limits; '''high''' is sometimes requested, and '''urgent''' always requires owner permission.
+:* The '''low''', '''high''', and '''urgent''' QOS get modified priority, and have different time limits; '''high''' is sometimes restricted, and '''urgent''' always requires cluster owner permission.
+:** '''low''' is good to use for job arrays (also use slot limits for these), short and low-resource jobs that can squeeze in-between higher-resource jobs, or anything else that might flood the queue or block large amounts of resources for long periods of time, in addition to jobs that can wait.
+:** '''normal''' is for typical jobs using reasonable amounts of resources for reasonable runtimes.
+:** '''high''' is good to use for jobs that are higher priority (deadlines), need short turnaround (quick debugging, incremental testing on small datasets, or quick interactive work) or would otherwise get wrongly starved for resources; please coordinate usage with the other users who have queued jobs. It can also be used in some cases to jump ahead of your own queued jobs, but reducing the priority of the other job with <code>--nice</code> is better. '''Do not abuse.'''
 :* The '''l-low''', '''l-high''', and '''l-urgent''' QOS have longer time limits and are only allowed on the '''atlas''' partition.
 :* Use <code>sacctmgr show qos</code> for a current list of QOS and associated limits, and <code><nowiki>sacctmgr show assoc user=<username> account=bs54_0001</nowiki></code> for your own limits and QOS access.
 
 === Priority ===
 
+:* The priority calculation for queued jobs can be seen with the <code>sprio</code> command, and current priority coefficients can be seen in the output of <code>scontrol show config</code>.
 :* The job's QOS determines the overall job priority, and jobs in a higher priority tier will always be selected first for available resources.
 :* A fairshare policy generally causes jobs from users with lower usage to run earlier; use <code>sshare -a -A bs54_0001</code> to see current fairshare values.
 :* The job's age (time queued) also increases priority, so that jobs from high-usage users run eventually.
 :* You can reduce your job's priority voluntarily with the <code>--nice</code> option.
 :* Job size has a minimal effect.
+:* Related Slurm documentation:
+:** [https://slurm.schedmd.com/archive/slurm-20.11.9/priority_multifactor.html Multi-factor job priority]
+:** [https://slurm.schedmd.com/archive/slurm-20.11.9/qos.html QOS]
+:** [https://slurm.schedmd.com/archive/slurm-20.11.9/priority_multifactor3.html Fair-share algorithm]
+:** Commands: [https://slurm.schedmd.com/archive/slurm-20.11.9/sacctmgr.html sacctmgr], [https://slurm.schedmd.com/archive/slurm-20.11.9/sbatch.html sbatch], [https://slurm.schedmd.com/archive/slurm-20.11.9/scontrol.html scontrol], [https://slurm.schedmd.com/archive/slurm-20.11.9/sprio.html sprio], [https://slurm.schedmd.com/archive/slurm-20.11.9/sshare.html sshare]
 
 == Software ==
 
@@ -282,6 +292,8 @@ Use "module spider" to find all possible modules and extensions.
 Use "module keyword key1 key2 ..." to search for all possible modules matching
 any of the "keys".
 </nowiki></pre>
+
+It is possible to create your own [https://lmod.readthedocs.io/en/latest/020_advanced.html personal modulefiles] to support the software and settings you use.
 
 === User-Installed Software ===
 
@@ -443,7 +455,7 @@ Default shell for all CAC users is <code>sh</code>, but <code>bash</code> might 
 :** Use the <code>-C</code> option to select nodes by '''features'''.
 :** Some of the old partition names are included in the feature lists for convenience.
 :* Some changes to QOS and resource and time limits; use commands like <code>sacctmgr</code> to view details.
-:* '''pam_slurm_adopt''' module enabled so that ssh connections to compute nodes will be contained within job allocations.
+:* [https://slurm.schedmd.com/archive/slurm-20.11.9/pam_slurm_adopt.html pam_slurm_adopt] module enabled so that ssh connections to compute nodes will be contained within job allocations.
 :* Infiniband no longer works on the atlas partition; access to <code>$HOME</code> and '''BeeGFS''' is over a single shared Gigabit link.
 :* GPU types enabled for GPU scheduling, i.e., you should generally specify the specific GPU models or MIG instance sizes you want to use.
 
