@@ -475,6 +475,32 @@ Default shell for all CAC users is <code>sh</code>, but <code>bash</code> might 
 :* Infiniband no longer works on the atlas partition; access to <code>$HOME</code> and '''BeeGFS''' is over a single shared Gigabit link.
 :* GPU types enabled for GPU scheduling, i.e., you should generally specify the specific GPU models or MIG instance sizes you want to use.
 
+== Example Slurm Info Commands ==
+
+;List node resources and state
+: sinfo -NO "Partition:.10,NodeList:.8,SocketCoreThread:.8,CPUsState:.16,Oversubscribe:.10,Memory:.10,AllocMem:.10,Freemem:.10,Gres:.50,GresUsed:.80,Features:.230"
+: #shorter alternative w/o allocated GRES/Mem
+: sinfo -No "%.10P %.8N %.8z %.16C %.10m %.10e %.10h %.50G %.8t %.230f"
+;List running and queued jobs, with more details than squeue (including allocated GRES)
+: sacct -aX -s R,PD -o "JobID%15,JobName%10,User%10,Partition%10,NodeList,ReqTres%60,AllocTRES%80,Start,TimeLimit,State,QOS,Priority"
+: #Just running jobs
+: sacct -aX -s R -o "JobID%15,JobName%10,User%10,Partition%10,NodeList,ReqTres%60,AllocTRES%80,Start,TimeLimit,State,QOS,Priority"
+;Information about unavailable/down nodes
+: sinfo -R
+;List fairshare information for all users (second example widens the TRESRunMins column)
+: sshare -A bs54_0001 -al
+: sshare -A bs54_0001 -a -o "Account,User,RawShares,NormShares,RawUsage,NormUsage,EffectvUsage,FairShare,LevelFS,GrpTRESMins,TRESRunMins%230"
+;List my own fairshare
+: sshare -A bs54_0001 -o "Account,User,RawShares,NormShares,RawUsage,NormUsage,EffectvUsage,FairShare,LevelFS,GrpTRESMins,TRESRunMins%230"
+;When will queued jobs run, and how is their priority calculated?
+: squeue --start
+: sprio
+; What are the current relevant time and resource limits on jobs based on partitions, qos, and associations (i.e., individual users)?
+: scontrol show part
+: sacctmgr show qos
+: scontrol show assoc
+: sacctmgr show assoc
+
 ==Help==
 :* Submit questions or requests at [https://www.cac.cornell.edu/help help] or by sending email to: [mailto:help@cac.cornell.edu help@cac.cornell.edu]. Please include AIDA in the subject area.
 :* Password resets and changes: https://www.cac.cornell.edu/services/myacct.aspx
