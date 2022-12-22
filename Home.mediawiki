@@ -128,6 +128,9 @@
 (*) Drivers are no longer available for the QLogic IB cards present.
 
 === File Systems ===
+
+See the [[AIDA Filesystems]] page for more information.
+
 ==== Home Directories ====
 :* Path: <code><nowiki>~</nowiki></code> OR <code><nowiki>$HOME</nowiki></code> OR <code><nowiki>/home/fs01/<username></nowiki></code>
 :* Users' home directories are located on a NFS export from the AIDA head node; access via 1Gb/10Gb Ethernet.
