@@ -1,0 +1,170 @@
+== Overview ==
+
+There are several relevant directories/filesystems on the AIDA head and compute nodes:
+
+:* Personal home directory: <code><nowiki>/home/fs01/<username>/</nowiki></code> or <code>$HOME</code>
+:* Local scratch space: <code>/tmp/</code> or <code>$TMPDIR</code>
+:* OpenHPC modules: <code>/opt/ohpc/pub/</code>
+:* BeeGFS parallel filesystem: <code>/mnt/beegfs/</code>
+
+'''NOTE: None of these filesystems are backed up, and even the RAID features on some of them are no substitute for backups.''' You are responsible for protecting your data. We recommend keeping all of your code in [https://it.coecis.cornell.edu/github/ COECIS Github Enterprise]. For data that can't easily be replaced, [https://cornell.app.box.com/ Cornell Box] is a good option in many cases (we have a [https://confluence.cornell.edu/display/ics/Cornell+Box+Departmental+Account Cornell Box Departmental Account] for shared data). Amazon Web Services (AWS) S3 (just keep in mind growing costs for large amounts of data and repeated transfers) or any of the other cloud storage services might also be good options, as would an alternating set of external disks, if you are careful about security and access control, and verifying them periodically.
+
+You might find [https://rclone.org/ Rclone] to be a useful tool for transferring/syncing data between AIDA and various cloud services. In most cases, it's probably best to do these transfers from the head node rather than from a compute node due to the network architecture. Rclone has some options intended for keeping backup organized, but keep in mind this could have unintended effects when used with a cloud service that keeps version history (like Box), so make sure you test your setup to make sure it works as you expect.
+
+== Personal home directory ==
+
+:* '''Path:''' <code><nowiki>/home/fs01/<username>/</nowiki></code>
+:* '''Physical location:''' Head node storage array
+:* '''Environment variable:''' <code>$HOME</code>
+:* '''Share type:''' NFS v3
+:* '''Network:''' 10Gb Ethernet (1Gb to atlas partition)
+
+This is on a 27TB (10x3.5TB NVMe RAIDZ2) ZFS array located on the AIDA head node (aida.cac.cornell.edu, internally 192.168.10.254). Throughput is network-limited from the compute nodes (much higher throughput with direct access on the head node itself), and remember that '''saturating this network link can impact jobs, the scheduler, interactive shells, etc.'''
+
+Transfers outside the cluster are routed through the head node, through another 10Gb (1.25GB/s) Ethernet link.
+
+Generally, <code>$HOME</code> is best for data that will strongly benefit from native page cache, i.e., files that will be read repeatedly (such as binaries, code, conda environments, containers), if it doesn't make sense to copy that data to $TMPDIR. In most cases, it is probably best to put bulk data and job output on BeeGFS, which can be kept separate from your code and binaries.
+
+== Local scratch space ==
+
+:* '''Path:''' <code>/tmp/</code>
+:* '''Physical location:''' Local system disk
+:* '''Environment variable:''' <code>$TMPDIR</code> (not set on head node)
+:* '''Share type:''' NFS v3
+:* '''Network:''' 10Gb Ethernet (1Gb to atlas partition)
+
+The system drives on the aida partition are NVMe (~700GB available on c00[17-22], 3TB on c00[71-76]). On the atlas partition, c00[01-12,59-70] have SSDs with about 80GB available, and c00[13-16,31-58] have HDDs with about 400GB available.
+
+It's usually better to use this for intermediate files where possible, rather than BeeGFS (or $HOME).
+
+If you are doing a lot of small reads or writes, or doing multiple passes over your data, then it is probably best to copy your input to <code>$TMPDIR</code>, do your work there, and copy your results back out to BeeGFS. If you're doing a single pass through your data or writing all your output in one shot at the end, then it's fine to work directly on BeeGFS.
+
+Remember, multiple jobs can run concurrently or in succession on each node, so create a unique directory for your files:
+
+<pre>mkdir -p $TMPDIR/$SLURM_JOB_USER/$SLURM_JOB_ID
+# Job tasks
+rm -rf $TMPDIR/$SLURM_JOB_USER/$SLURM_JOB_ID</pre>
+
+== BeeGFS parallel filesystem ==
+
+:* '''Path:''' <code>/mnt/beegfs</code>
+:* '''Physical location:''' Two dedicated servers (bee-1 and bee-2) and two JBODs
+:* '''Environment variable:''' N/A
+:* '''Share type:''' BeeGFS
+:* '''Network:''' 100Gb Infiniband (two links per server) and 10Gb Ethernet (1Gb Ethernet to atlas partition)
+
+This is a high-performance parallel filesystem hosted on two identical servers.
+
+There are two storage pools which can be selected on a per-directory level, various other performance and reliability considerations.
+
+Website: https://www.beegfs.io/
+
+This is a shared file space used by many people, so please clearly name top-level directories (e.g. under <code>/mnt/beegfs/bulk/mirror/</code>). One good way to do this is to create a personal directory with your username. For top-level group project directories, please use a name that will be clear to users other than you and easily differentiated from other projects of a similar subject. Also, be sure to set appropriate permissions on your data (in some cases, you may want to set the sticky or setgid bits if giving others write access).
+
+Even though this filesystem has features for high-availability and fault-tolerance, these features are not a substitute for backups. This system is not automatically backed up externally, and it is strongly recommended that you keep external backups of all important files.
+
+=== Fast pool ===
+
+This pool uses NVMe drives for low latency and high bandwidth and IOPS. It is specifically intended for staging data that is written once and read many times. Some examples include machine learning experiments that use the same data repeatedly (especially concurrently from multiple clients), or actively used Singularity containers or Anaconda environments (which would presumably be copied to $TMPDIR before use).
+
+The recommended usage is to copy the data to the fast pool before running a series of experiments, leave it there for the days or weeks of active usage, then remove it when done.
+
+Each server has two fast disk arrays, each consisting of 4x2TB Intel P4510 NVMe drives using VROC RAID5. This gives a total of about 12TB capacity per server.
+
+The directory <code>/mnt/beegfs/fast/</code> uses this pool by default. This can be changed manually for subdirectories though (currently only by an admin). To check the storage pool and other settings for a directory or file, use:
+
+<code>beegfs-ctl --getentryinfo /mnt/beegfs/path/to/data</code>
+
+=== Bulk pool ===
+
+This pool uses NL-SAS HDD arrays for capacity. It's intended for storing data that is read less often, or isn't in active use, or for sustained writing of data that isn't typically re-read repeatedly..
+
+Each server has two disk arrays, each consisting of 8x10TB HDDs using RAIDZ2 (ZFS equivalent of RAID6). This gives a total of about 120TB capacity per server. The ZFS arrays also use a pair of 375GB Optane 4800X, providing a mirrored intent log to reduce latency and improve performance for synchronous writes (asynchronous writes are cached in RAM), and providing about 320GB of additional read cache.
+
+The directory <code>/mnt/beegfs/bulk/</code> uses this pool by default. This can be changed manually for subdirectories though (currently only by an admin). To check the storage pool and other settings for a directory or file, use:
+
+<code>beegfs-ctl --getentryinfo /mnt/beegfs/path/to/data</code>
+
+=== Metadata ===
+
+BeeGFS stores metadata separately from the files themselves, in order to improve performance on metadata operations (reading directory contents, handling file attributes, etc.).
+
+Each server has a pair of 375GB Optane 4800X using VROC RAID1 (mirrored) for this purpose. These drives have very high IOPS and low latency. The metadata is further mirrored between the two servers.
+
+=== Data mirroring ===
+
+BeeGFS supports buddy mirroring, which allows each directory to be mirrored across two servers. This is enabled on our system.
+
+Buddy mirroring is a high-availability feature and provides extra redundancy, which allows data to be accessible even if one of the servers goes offline, or if one of the disk arrays fails. It is not a substitute for a remote backup. Also, please note that each storage array is already robust individually against single-disk failure.
+
+However, buddy mirroring does decrease capacity and write performance by a factor of 2, because everything needs to be written twice. So please consider whether you can afford to temporarily lose access to this data on rare occasions, or if you can easily replicate the data from elsewhere, especially in the case large datasets.
+
+The top-level directory associated with each storage pool as subdirectories <code>mirror</code> and <code>stripe</code>, which have storage mirroring enabled and disabled, respectively. Metadata is still mirrored in both cases (the policy of mirroring metadata in the <code>stripe</code> directories will be re-evaluated if it causes a performance issue, such as for applications involving extremely large numbers of files).
+
+=== File synchronization ===
+
+Most file operations on BeeGFS (like NFS) are asynchronous. This means that the server buffers the data in RAM and tells the client it has been written, and eventually writes to disk. This means that data can be lost if the server crashes shortly after a write.
+
+Synchronous file operations are supported, so be sure to use these if you need to be sure all writes are permanent even in the event of a server crash (this isn't the case for most research applications, where you'll just restart your experiment anyway). Keep in mind that waiting for synchronous writes to complete will tend to slow down your application.
+
+Global file locks are disabled in BeeGFS by default. So you can't use <code>flock</code> or <code>fcntl</code> to synchronize file access from multiple nodes. If you need to synchronize file access from multiple nodes, use something like MPI to handle this synchronization.
+
+=== BeeGFS commands ===
+
+You can mostly work with files and directories the same way you normally would on any POSIX system. But you might have use for some of the BeeGFS commandline utilities:
+
+:* <code>beegfs-df</code>: disk usage information for individual storage arrays/pools
+:* <code>beegfs-check-servers</code>: check reachability of servers
+:* <code>beegfs-net</code>: list current network connections to servers
+:* <code>beegfs-ctl</code>: get various details about the storage system, including various usage statistics, and storage structure of the different pools and services
+:* <code><nowiki>beegfs-ctl --getentryinfo <path></nowiki></code>: get the storage pool, mirror status, and striping pattern for the specified file/directory
+
+=== Performance ===
+
+These values give an idea of the best-case performance that can be expected from this filesystem in aggregate, assuming a workload that is distributed in an ideal way.
+
+These tests used IOR with 60 client processes spread across 5 machines on a 100Gb Infiniband network. These tests used stonewalling to avoid load imbalance effects and measure best-case parallel performance. The in-cache tests write then read up to 128GB to ensure it's much smaller than the available cache in all cases, while the disk-only tests use a 2TB dataset to avoid this. A single client will see significantly lower throughput on its own, as will mixed read/write workloads, synchronized writes, etc.
+
+{|
+|  Benchmark       !! Pool  !! Stripe Throughput  !! Mirror Throughput  
+|-  
+|  Network only    || N/A   ||          45.5 GB/s ||                 -  
+|-
+|  Write (flush)   || Fast  ||           2.4 GB/s ||          1.2 GB/s  
+|-
+|  Read (in-cache) || Fast  ||          42.6 GB/s ||         43.8 GB/s  
+|-
+|  Read (disk-only)|| Fast  ||          27.0 GB/s ||         28.4 GB/s  
+|-
+|  Write (flush)   || Bulk  ||           2.0 GB/s ||          0.9 GB/s  
+|-
+|  Read (in-cache) || Bulk  ||          21.6 GB/s ||         21.5 GB/s  
+|-
+|  Read (disk-only)|| Bulk  ||           3.2 GB/s ||          3.0 GB/s  
+|}
+
+Cached performance is different between the two pools because their caches work differently and the pools have different numbers of workers handling requests, etc. The Fast pool uses the page cache provided by the OS, while the Bulk pool uses the ARC cache provided by ZFS.
+
+Note that the nodes on the atlas partition no longer have Infiniband support, so all other traffic shares the same single 1Gb Ethernet link with BeeGFS.
+
+=== BeeGFS Optional Settings Status ===
+
+BeeGFS has optional settings that might be of interest on our cluster. In most cases, the defaults were kept, but we can consider changing them if there's a need.
+
+:* storeClientACLs (Disabled). More granular controls for setting access permissions on files; BeeGFS can use the ACL mechanism supported by the underlying metadata filesystem and client. Note that ACLs would be lost copying files between this and /home, for example. Currently, the underlying metadata filesystems are ext4 (with ACLs supported by default).
+:* sysAllowUserSetPattern (Disabled). Lets users change the stiping pattern, storage pool, and mirroring status of individual directories of files. This requires a bit of extra knowledge of the system to use.
+:* tuneUseGlobalAppendLocks/tuneUseGlobalFileLocks (Disabled). Would make file locking work for concurrent access from multiple clients work the way it does locally.
+
+== OpenHPC modules ==
+
+:* '''Path:''' <code>/opt/ohpc/pub/</code>, <code>/opt/intel/</code> 
+:* '''Physical location:''' Head node system drive
+:* '''Environment variable:''' N/A
+:* '''Share type:''' NFS v3
+:* '''Network:''' 10Gb Ethernet (1Gb to atlas partition)
+
+This is on a RAID1 pair of SATA SSD drives, and therefore slower than $HOME. 
+
+This is where the relevant files are when you load a module using lmod. You probably won't be manually accessing these files, but you should know that any libraries, etc., will be accessed over the network. 
+
+This directory is on a RAID1 pair of SATA SSD drives on the head node, and therefore slower than $HOME. 
