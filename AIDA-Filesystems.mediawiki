@@ -101,6 +101,14 @@ However, buddy mirroring does decrease capacity and write performance by a facto
 
 The top-level directory associated with each storage pool as subdirectories <code>mirror</code> and <code>stripe</code>, which have storage mirroring enabled and disabled, respectively. Metadata is still mirrored in both cases (the policy of mirroring metadata in the <code>stripe</code> directories will be re-evaluated if it causes a performance issue, such as for applications involving extremely large numbers of files).
 
+=== Space Usage ===
+
+You can see an estimate of your total current utilization with <code>beegfs-ctl --getquota --uid $USER</code>. There are ways this might not be totally accurate, but it should take into account some of the storage layout issues, like data mirroring.
+
+'''<code>du</code> will often not give accurate results''', especially for the bulk pool, due to the way file metadata and data chunks get stored. 
+
+To find out the logical size of files or directories (i.e., the size of the contents without considering storage layout), try <code>du --apparent-size</code> (you might want to combine this with <code>-h</code> and/or <code>-s</code>) or <code>ls -l</code>. Multiply the result by 2 for mirrored data. In most cases, this will be a reasonable way to think about space usage per file or directory (there may be exceptions, such as sparse files and links).
+
 === File synchronization ===
 
 Most file operations on BeeGFS (like NFS) are asynchronous. This means that the server buffers the data in RAM and tells the client it has been written, and eventually writes to disk. This means that data can be lost if the server crashes shortly after a write.
