@@ -456,6 +456,8 @@ Software will generally only be installed system-wide if:
 
 Default shell for all CAC users is <code>sh</code>, but <code>bash</code> might work better as many tools assume certain features are available. However, <code>chsh</code> can't be used to change it. To change your own default shell (on all CAC clusters), submit a ticket to CAC.
 
+Note: By default, your home directory will contain a <code>.bash_profile</code>, which might not be read with <code>sh</code> as your shell. If you don't want to have this changed to <code>bash</code>, using <code>.profile</code> instead might help (a symlink should work in this case if you want them to be the same).
+
 === Software ===
 
 :* Compilers: gnu9 is now the default.
@@ -534,11 +536,12 @@ How your profile configuration files are used can be confusing, due to the way s
 === Profile tips===
 
 :* It's easy for user config files to be missing or broken. Compare your files to the default ones in /etc/skel/ to fix anything missing, in particular:
-:** '''~/.bash_profile''' should have lines that load ~/.bashrc, and add $HOME/.local/bin and $HOME/bin to PATH. Note that ~/.bash_profile would override ~/.profile if present, so be careful about that.
+:** '''~/.bash_profile''' should have lines that load ~/.bashrc, and add $HOME/.local/bin and $HOME/bin to PATH. Note that ~/.bash_profile would override ~/.profile if present and if the shell is <code>bash</code>, so be careful about that.
 :** '''~/.bashrc''' should have lines that load /etc/bashrc (which in turn loads /etc/profile.d/*).
 :** Without those instructions in bashrc and bash_profile, your environment might be significantly different 
 :** You might also be interested in the defaults for zsh, ksh, and emacs (or at least copy them over if missing).
 :* Your '''default shell''' is probably <code>/bin/sh</code> which can have legacy behavior, but <code>bash</code> is recommended, and some tools might assume that's what you're using. You can check your default shell with <code>echo $SHELL</code>, and the list of available ones with <code>chsh -l</code>. However, it is set through CAC's Active Directory, so you can only change it to <code>bash</code> (or your preferred shell) by submitting a ticket to CAC (not with <code>chsh</code>). This is the shell you see when using <code>ssh</code> or <code>salloc</code>.
+:** One type of legacy behavior is that <code>sh</code> login shells will look for <code>.profile</code>, not <code>.bash_profile</code>, while a new user's <code>$HOME</code> will come with <code>.bash_profile</code>. This is because the OS config assumes people use <code>bash</code>, which CAC's user account system overrides this to <code>sh</code>.
 :* If properly configured, and/or if you use <code>bash -l</code> for <code>--pty</code> interactive jobs, the default prompt on the cluster should show your username and the hostname of the current node. 
 :* If you typically work interactively on compute nodes, you might want to add information to the command prompt, by setting '''PS1''' in ~/.bashrc. In most cases, the default is <code>[\u@\h \W]\\$ </code> (showing username, hostname, working directory suffix). You might want to add Slurm job information, for example $SLURM_JOB_ID, $SLURM_JOB_NODELIST, or any of the other SLURM environment variables. You can run commands to get things like the job end time. You can also add colors to this to make it easier to read. Example:
 :** <code>PS1="[ \u@\h \$([ \$SLURM_JOB_ID ] && printf \"\$SLURM_JOB_ID \$SLURM_JOB_NODELIST $(squeue -h -j $SLURM_JOB_ID -o %e) \")\W ]\\$ "</code>
