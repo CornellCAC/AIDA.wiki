@@ -381,8 +381,9 @@ Some container images that you might find useful enough without modification are
 :** <code>nvidia-ngc/</code> directory contains images with key platform versions:
 :*** '''19.06''' versions are the latest available based on Ubuntu 16.04.
 :*** '''20.11''' versions are the latest available based on Ubuntu 18.04.
-:*** '''22.08''' versions are the latest available with CUDA 11.7, which is fully supported by the installed Nvidia driver version (515.48.07). It's based on Ubuntu 20.04.
-:** <code>nvidia-ngc-compat/</code> directory contains images that have newer CUDA than is supported by the installed driver, and will use forward compatibility (may not support all features):
+:*** '''22.08''' versions are the latest available with CUDA 11.7 (the provided module for CUDA 11), based on Ubuntu 20.04.
+:*** '''23.02''' versions are the latest available for CUDA 12.0.1, the latest module supported by the installed driver (525.85.12), and latest provided module, based on Ubuntu 20.04.
+:** <code>nvidia-ngc-compat/</code> directory contains images that have newer CUDA than was supported by the installed driver (at the time downloaded), and will use forward compatibility (may not support all features) if still ahead of the current driver:
 :*** '''22.12''' versions are based on Ubuntu 20.04 and CUDA 11.8.
 
 === Software List ===
@@ -395,10 +396,15 @@ Some container images that you might find useful enough without modification are
 |
 * <code>module load cplex</code>
 |-
+| CUDA 12.0.1 || <pre>/usr/local/cuda-12.0</pre>
+|
+* <code>module load cuda/12.0.1</code>
+* ''Only specific recent version(s) are included for convenience; for specific version needs needs, please install in your own environment.''
+|-
 | CUDA 11.7 || <pre>/usr/local/cuda-11.7</pre>
 |
 * <code>module load cuda</code>
-* ''Only one recent version is included for convenience; for specific version needs needs, please install in your own environment.''
+* ''Only specific recent version(s) are included for convenience; for specific version needs needs, please install in your own environment.''
 |-
 | GCC 9.4 || <pre>/opt/ohpc/pub/compiler/gcc/9.4.0/</pre>
 |
