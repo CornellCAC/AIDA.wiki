@@ -314,23 +314,27 @@ It is possible to create your own [https://lmod.readthedocs.io/en/latest/020_adv
 
 === User-Installed Software ===
 
-A lot of software can be installed in a user's <code>HOME</code> directory without root access, or is easy to build from source. Please check for such options, as well as the virtual environment and container solutions described below before requesting system-wide software installation (unless there are licensing issues).
+A lot of software can be installed in a user's <code><nowiki>$HOME</nowiki></code> directory without root access, or is easy to build from source. Please check for such options, as well as the virtual environment and container solutions described below before requesting system-wide software installation (unless there are licensing issues).
 
 ==== Python Virtual Environments (venv) ====
 
-python3 (3.6) is installed. Users can manage their own python environment (including installing needed modules) using virtual environments. Please see [https://packaging.python.org/guides/installing-using-pip-and-virtual-environments the documentation on virtual environments on python.org] for details.
+Python versions 3.6 and 3.9 (and 2.7) are installed. By default, there is no alias for <code>python</code>, and <code>python3</code> defaults to version 3.6. So prior to overriding this in your own environment, you will likely want to specify <code>python3.9</code> explicitly.
+
+Users can manage their own python environment (including installing needed modules) using virtual environments. Please see [https://packaging.python.org/guides/installing-using-pip-and-virtual-environments the documentation on virtual environments on python.org] for details.
 
 ===== Create Virtual Environment =====
 
 You can '''create''' as many virtual environments, each in their own directory, as needed.
 
-* python3: <code><nowiki>python3 -m venv <your virtual environment directory></nowiki></code>
+* python3.9: <code><nowiki>python3.9 -m venv <your virtual environment directory></nowiki></code>
 
 ===== Activate Virtual Environment =====
 
 You need to '''activate''' a virtual environment before using it:
 
 <code><nowiki>source <your virtual environment directory>/bin/activate</nowiki></code>
+
+Once such an environment is activated, both <code>python</code> and <code>python3</code> should become aliases for <code>python3.9</code>.
 
 ===== Install Python Modules Using pip =====
 
