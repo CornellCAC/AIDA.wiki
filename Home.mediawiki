@@ -6,6 +6,7 @@
 :** 6 with V100 GPUs (c0017-c0022)
 :** 6 with A100 GPUs (c0071-c0076)
 :*  Many nodes from the former Atlas2 cluster
+:* New users might find the [[Getting Started]] information helpful
 
 === Hardware  ===
 
