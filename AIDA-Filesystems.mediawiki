@@ -176,3 +176,28 @@ This is on a RAID1 pair of SATA SSD drives, and therefore slower than $HOME.
 This is where the relevant files are when you load a module using lmod. You probably won't be manually accessing these files, but you should know that any libraries, etc., will be accessed over the network. 
 
 This directory is on a RAID1 pair of SATA SSD drives on the head node, and therefore slower than $HOME. 
+
+== Permissions ==
+
+ACL support is not currently enabled on any AIDA filesystems, so this is limited to regular POSIX permissions.
+
+The default umask is 0022, which means the default permissions on files and directories you create will be such at everyone can read them, and only the owner can write to them. If you want this to generally be different, you can change your own umask in <code>~/.bashrc</code> or equivalent.
+
+Your primary group is likely "Domain Users", which means files you create will typically have this as the group-owner. If you want to use groups to assign permissions when sharing access with others, you can set the group ownership on a directory, and set the setguid bit on it, and all new files and directories created there will inherit the group ownership.
+
+If you want others to be able to create and modify, but not delete or rename, files in a directory you own, you can set the sticky bit on it.
+
+=== Default permissions by filesystem ===
+
+:* '''Home directories:''' The parent directory <code>/home/fs01/</code> is world-readable, so everyone can see the list of users with home directories. Each user's home directory is by default only accessible by the owner (and root).
+:* '''BeeGFS:''' The top-level directory for each of the four top-level data directories (<code><nowiki>/mnt/beegfs/[bulk|fast]/[mirror|stripe]/</nowiki></code>) is world-writable with sticky enabled. This means anyone can create new directories and files, but then the owner and root are the only ones who can rename or delete them. This is not inherited by child directories, nor are permissions, etc. Setgid is not set, so group ownership is not inherited.
+:* '''TMP:''' Local scratch space on the nodes is writable by everyone with sticky enabled (so only the owner and root can delete/rename their own files); again this is not inherited by child directories. Setgid is not set, so group ownership is not inherited.
+
+=== Groups ===
+
+The groups bs54_0001 and rab38_0001 correspond to all AIDA users, and those with access to the aida partition, respectively. 
+
+There are also a few local groups defined for shared access to different data directories, which were created for specific project teams, etc. To list them, run <code><nowiki>getent group | grep bs54_0001_</nowiki></code>.
+
+Creating new groups or changing their memberships requires submitting a CAC ticket.
+
