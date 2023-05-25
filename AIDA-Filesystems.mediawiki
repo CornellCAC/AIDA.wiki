@@ -19,7 +19,7 @@ You might find [https://rclone.org/ Rclone] to be a useful tool for transferring
 :* '''Share type:''' NFS v3
 :* '''Network:''' 10Gb Ethernet (1Gb to atlas partition)
 
-This is on a 27TB (10x3.5TB NVMe RAIDZ2) ZFS array located on the AIDA head node (aida.cac.cornell.edu, internally 192.168.10.254). Throughput is network-limited from the compute nodes (much higher throughput with direct access on the head node itself), and remember that '''saturating this network link can impact jobs, the scheduler, interactive shells, etc.'''
+This is on a 30TB (10x3.84TB NVMe RAIDZ2) ZFS array located on the AIDA head node (aida.cac.cornell.edu, internally 192.168.10.254). Throughput is network-limited from the compute nodes (much higher throughput with direct access on the head node itself), and remember that '''saturating this network link can impact jobs, the scheduler, interactive shells, etc.'''
 
 Transfers outside the cluster are routed through the head node, through another 10Gb (1.25GB/s) Ethernet link.
 
@@ -30,10 +30,8 @@ Generally, <code>$HOME</code> is best for data that will strongly benefit from n
 :* '''Path:''' <code>/tmp/</code>
 :* '''Physical location:''' Local system disk
 :* '''Environment variable:''' <code>$TMPDIR</code> (not set on head node)
-:* '''Share type:''' NFS v3
-:* '''Network:''' 10Gb Ethernet (1Gb to atlas partition)
 
-The system drives on the aida partition are NVMe (~700GB available on c00[17-22], 3TB on c00[71-76]). On the atlas partition, c00[01-12,59-70] have SSDs with about 80GB available, and c00[13-16,31-58] have HDDs with about 400GB available.
+The system drives on the aida partition are NVMe (~700GB available on c00[17-22], ~3TB on c00[71-76]). On the atlas partition, c00[01-12,59-70] have SSDs with ~80GB available, and c00[13-16,31-58] have HDDs with ~400GB available.
 
 It's usually better to use this for intermediate files where possible, rather than BeeGFS (or $HOME).
 
@@ -45,10 +43,12 @@ Remember, multiple jobs can run concurrently or in succession on each node, so c
 # Job tasks
 rm -rf $TMPDIR/$SLURM_JOB_USER/$SLURM_JOB_ID</pre>
 
+Be careful to sanity-check the path before using this method to clean up at the end, in order to make sure you aren't accidentally removing data associated with the wrong job, or on another filesystem.
+
 == BeeGFS parallel filesystem ==
 
 :* '''Path:''' <code>/mnt/beegfs</code>
-:* '''Physical location:''' Two dedicated servers (bee-1 and bee-2) and two JBODs
+:* '''Physical location:''' Two dedicated servers (bee-1 and bee-2) and four JBODs
 :* '''Environment variable:''' N/A
 :* '''Share type:''' BeeGFS
 :* '''Network:''' 100Gb Infiniband (two links per server) and 10Gb Ethernet (1Gb Ethernet to atlas partition)
@@ -79,7 +79,7 @@ The directory <code>/mnt/beegfs/fast/</code> uses this pool by default. This can
 
 This pool uses NL-SAS HDD arrays for capacity. It's intended for storing data that is read less often, or isn't in active use, or for sustained writing of data that isn't typically re-read repeatedly..
 
-Each server has two disk arrays, each consisting of 8x10TB HDDs using RAIDZ2 (ZFS equivalent of RAID6). This gives a total of about 120TB capacity per server. The ZFS arrays also use a pair of 375GB Optane 4800X, providing a mirrored intent log to reduce latency and improve performance for synchronous writes (asynchronous writes are cached in RAM), and providing about 320GB of additional read cache.
+Each server has four disk arrays, two with 8x10TB HDDs and two with 8x12TB HDDs, each using RAIDZ2 (ZFS equivalent of RAID6). This gives a total of about 250TB capacity per server. The ZFS arrays also use a pair of 375GB Optane 4800X, providing a mirrored intent log to reduce latency and improve performance for synchronous writes (asynchronous writes are cached in RAM), and providing about 320GB of additional read cache.
 
 The directory <code>/mnt/beegfs/bulk/</code> uses this pool by default. This can be changed manually for subdirectories though (currently only by an admin). To check the storage pool and other settings for a directory or file, use:
 
@@ -153,7 +153,7 @@ These tests used IOR with 60 client processes spread across 5 machines on a 100G
 
 Cached performance is different between the two pools because their caches work differently and the pools have different numbers of workers handling requests, etc. The Fast pool uses the page cache provided by the OS, while the Bulk pool uses the ARC cache provided by ZFS.
 
-Note that the nodes on the atlas partition no longer have Infiniband support, so all other traffic shares the same single 1Gb Ethernet link with BeeGFS.
+Note that the nodes on the atlas partition no longer have Infiniband support, so all other traffic shares the same single 1Gb Ethernet link with BeeGFS. These measurements were made while the arrays were near empty, so write performance likely declined as the ZFS arrays in the bulk pool became fragmented, but also before the bulk pool capacity and disk count were doubled, which should increase performance.
 
 === BeeGFS Optional Settings Status ===
 
