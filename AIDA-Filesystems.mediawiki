@@ -31,7 +31,7 @@ Generally, <code>$HOME</code> is best for data that will strongly benefit from n
 :* '''Physical location:''' Local system disk
 :* '''Environment variable:''' <code>$TMPDIR</code> (not set on head node)
 
-The system drives on the aida partition are NVMe (~700GB available on c00[17-22], ~3TB on c00[71-76]). On the atlas partition, c00[01-12,59-70] have SSDs with ~80GB available, and c00[13-16,31-58] have HDDs with ~400GB available.
+The system drives on the aida partition are NVMe (~700GB available on c00[17-22], ~3TB on c00[71-76]). On the atlas partition, c00[01-02,04-12,59-64,66-70] have SSDs with ~80GB available, and c00[13-16,31-35,37,40-43,45-50,52-58] have HDDs with ~400GB available.
 
 It's usually better to use this for intermediate files where possible, rather than BeeGFS (or $HOME).
 
