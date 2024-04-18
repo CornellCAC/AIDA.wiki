@@ -72,7 +72,7 @@
 | On
 |-
 | atlas
-| c00[01-12]
+| c00[01-02,04-12]
 | Xeon X5690
 | 2:6:2
 | 3.46 GHz
@@ -84,7 +84,7 @@
 | On
 |-
 | atlas
-| c00[13-16,31-58]
+| c00[13-16,31-35,37,40-43,45-50,52-58]
 | Xeon X5670
 | 2:6:2
 | 2.93 GHz
@@ -96,7 +96,7 @@
 | On
 |-
 | atlas
-| c00[59-70]
+| c00[59-64,66-70]
 | Xeon X5690
 | 2:6:2
 | 3.46 GHz
@@ -216,7 +216,7 @@ See the [[AIDA Filesystems]] page for more information.
 | 7 days
 |-
 | atlas
-| c00[01-16,31-70]
+| c00[01-02,04-16,31-35,37,40-43,45-50,52-64,66-70]
 | bs54_0001 group
 | Nodes imported from atlas cluster
 | 28 days
