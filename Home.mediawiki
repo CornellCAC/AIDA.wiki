@@ -1,132 +1,13 @@
 == AIDA General Information ==
-:* Aida is a private cluster with restricted access to members of '''bs54_0001''' and '''rab38_0001''' groups.
+:* Aida is a private cluster with restricted access to members of the '''rab38_0001''' group.
 :* Head node:  '''aida.cac.cornell.edu'''   (access via ssh)
-:* Running Rocky 8.5 and built with OpenHPC 2 and [https://slurm.schedmd.com/archive/slurm-20.11.9/ Slurm 20.11.9]
-:*  12 GPU nodes restricted to the '''rab38_0001''' group
-:** 6 with V100 GPUs (c0017-c0022)
-:** 6 with A100 GPUs (c0071-c0076)
-:*  Many nodes from the former Atlas2 cluster
+:* Running Rocky 9.4 and built with OpenHPC 3.1 and Slurm 23.11.6
+:*  17 GPU nodes 
+:** 5 with H100 GPUs (c0001-c0005)
+:** 6 with V100 GPUs (c0010-c0015)
+:** 6 with A100 GPUs (c00016-c0021)
+:* 4 CPU nodes (c0006-c0009)
 :* New users might find the [[Getting Started]] information helpful
-
-=== Hardware  ===
-
-{| border="1" cellspacing="0" cellpadding="10"
-! Partition
-! Node Names
-! CPU (Intel)
-! S:C:T
-! Clock
-! GPU (Nvidia)
-! RAM
-! Swap
-! $TMPDIR
-! SIMD
-! Hyperthreading
-|-
-| aida
-| c0017
-| Xeon 6154
-| 2:18:2
-| 3.00 GHz
-| (5) V100-16GB
-| 768 GB
-| 187 GB
-| 700 GB
-| AVX-512
-| On
-|-
-| aida
-| c00[18-21]
-| Xeon 6154
-| 2:18:2
-| 3.00 GHz
-| (5) V100-16GB
-| 384 GB
-| 187 GB
-| 700 GB
-| AVX-512
-| On
-|-
-| aida
-| c0022
-| Xeon 6154
-| 2:18:2
-| 3.00 GHz
-| (2) V100-16GB
-| 1.5 TB
-| 535 GB
-| 700 GB
-| AVX-512
-| On
-|-
-| aida
-| c00[71-76]
-| Xeon 6348
-| 2:28:2
-| 2.60 GHz
-| (4) A100-80GB
-| 1.0 TB
-| 250 GB
-| 3.0 TB
-| AVX-512
-| On
-|-
-| atlas
-| c00[01-02,04-12]
-| Xeon X5690
-| 2:6:2
-| 3.46 GHz
-| N/A
-| 96 GB
-| 
-| 
-| SSE 4.2
-| On
-|-
-| atlas
-| c00[13-16,31-35,37,40-43,45-50,52-58]
-| Xeon X5670
-| 2:6:2
-| 2.93 GHz
-| N/A
-| 48 GB
-| 
-| 
-| SSE 4.2
-| On
-|-
-| atlas
-| c00[59-64,66-70]
-| Xeon X5690
-| 2:6:2
-| 3.46 GHz
-| N/A
-| 48 GB
-| 
-| 
-| SSE 4.2
-| On
-|-
-|}
-
-=== Networking ===
-
-{| border="1" cellspacing="0" cellpadding="10"
-! Partition
-! Infiniband
-! Ethernet
-|-
-| aida
-| 100 Gb EDR
-| 10 GbE
-|-
-| atlas
-| N/A*
-| 1 GbE
-|-
-|}
-
-(*) Drivers are no longer available for the QLogic IB cards present.
 
 === File Systems ===
 
@@ -209,16 +90,16 @@ See the [[AIDA Filesystems]] page for more information.
 ! Description
 ! Max Time Limit*
 |-
-| aida
-| c00[17-22,71-76]
+| normal
+| c00[xx-xx]
 | rab38_0001 group
-| GPU nodes (V100, A100)
+| ?? nodes (??.??)
 | 7 days
 |-
-| atlas
-| c00[01-02,04-16,31-35,37,40-43,45-50,52-64,66-70]
-| bs54_0001 group
-| Nodes imported from atlas cluster
+| all
+| c00[xx-xx]
+| rab38_0001 group
+| ?? nodes
 | 28 days
 |}
 
@@ -267,11 +148,11 @@ See the [[AIDA Filesystems]] page for more information.
 :* The job's age (time queued) also increases priority, so that jobs from high-usage users run eventually.
 :* You can reduce your job's priority voluntarily with the <code>--nice</code> option.
 :* Job size has a minimal effect.
-:* Related Slurm documentation:
-:** [https://slurm.schedmd.com/archive/slurm-20.11.9/priority_multifactor.html Multi-factor job priority]
-:** [https://slurm.schedmd.com/archive/slurm-20.11.9/qos.html QOS]
-:** [https://slurm.schedmd.com/archive/slurm-20.11.9/priority_multifactor3.html Fair-share algorithm]
-:** Commands: [https://slurm.schedmd.com/archive/slurm-20.11.9/sacctmgr.html sacctmgr], [https://slurm.schedmd.com/archive/slurm-20.11.9/sbatch.html sbatch], [https://slurm.schedmd.com/archive/slurm-20.11.9/scontrol.html scontrol], [https://slurm.schedmd.com/archive/slurm-20.11.9/sprio.html sprio], [https://slurm.schedmd.com/archive/slurm-20.11.9/sshare.html sshare]
+:* Related Slurm 23.11.6 documentation:23.11.6 https://slurm.schedmd.com/archive/slurm-23.11.6/
+:** [https://slurm.schedmd.com/archive/slurm-23.11.6/priority_multifactor.html Multi-factor job priority]
+:** [https://slurm.schedmd.com/archive/slurm-23.11.6/qos.html QOS]
+:** [https://slurm.schedmd.com/archive/slurm-23.11.6/priority_multifactor3.html Fair-share algorithm]
+:** Commands: [https://slurm.schedmd.com/archive/slurm-23.11.6/sacctmgr.html sacctmgr], [https://slurm.schedmd.com/archive/slurm-23.11.6/sbatch.html sbatch], [https://slurm.schedmd.com/archive/slurm-23.11.6/scontrol.html scontrol], [https://slurm.schedmd.com/archive/slurm-23.11.6/sprio.html sprio], [https://slurm.schedmd.com/archive/slurm-23.11.6/sshare.html sshare]
 
 === Resource Limits ===
 
