@@ -7,7 +7,7 @@ There are several relevant directories/filesystems on the AIDA head and compute 
 :* OpenHPC modules: <code>/opt/ohpc/pub/</code>
 :* BeeGFS parallel filesystem: <code>/mnt/beegfs/</code>
 
-'''NOTE: None of these filesystems are backed up, and even the RAID features on some of them are no substitute for backups.''' You are responsible for protecting your data. We recommend keeping all of your code in [https://it.coecis.cornell.edu/github/ COECIS Github Enterprise]. For data that can't easily be replaced, [https://cornell.app.box.com/ Cornell Box] is a good option in many cases (we have a [https://confluence.cornell.edu/display/ics/Cornell+Box+Departmental+Account Cornell Box Departmental Account] for shared data). Amazon Web Services (AWS) S3 (just keep in mind growing costs for large amounts of data and repeated transfers) or any of the other cloud storage services might also be good options, as would an alternating set of external disks, if you are careful about security and access control, and verifying them periodically.
+'''NOTE: None of these filesystems are backed up, and even the RAID features on some of them are no substitute for backups.''' You are responsible for protecting your data. We recommend keeping all of your code in [https://it.coecis.cornell.edu/github/ COECIS Github Enterprise]. <s>For data that can't easily be replaced, [https://cornell.app.box.com/ Cornell Box] is a good option in many cases (we have a [https://confluence.cornell.edu/display/ics/Cornell+Box+Departmental+Account Cornell Box Departmental Account] for shared data).</s> Amazon Web Services (AWS) S3 (just keep in mind growing costs for large amounts of data and repeated transfers) or any of the other cloud storage services might also be good options, as would an alternating set of external disks, if you are careful about security and access control, and verifying them periodically.
 
 You might find [https://rclone.org/ Rclone] to be a useful tool for transferring/syncing data between AIDA and various cloud services. In most cases, it's probably best to do these transfers from the head node rather than from a compute node due to the network architecture. Rclone has some options intended for keeping backup organized, but keep in mind this could have unintended effects when used with a cloud service that keeps version history (like Box), so make sure you test your setup to make sure it works as you expect.
 
@@ -17,7 +17,7 @@ You might find [https://rclone.org/ Rclone] to be a useful tool for transferring
 :* '''Physical location:''' Head node storage array
 :* '''Environment variable:''' <code>$HOME</code>
 :* '''Share type:''' NFS v3
-:* '''Network:''' 10Gb Ethernet (1Gb to atlas partition)
+:* '''Network:''' 25Gb Ethernet
 
 This is on a 30TB (10x3.84TB NVMe RAIDZ2) ZFS array located on the AIDA head node (aida.cac.cornell.edu, internally 192.168.10.254). Throughput is network-limited from the compute nodes (much higher throughput with direct access on the head node itself), and remember that '''saturating this network link can impact jobs, the scheduler, interactive shells, etc.'''
 
@@ -31,7 +31,7 @@ Generally, <code>$HOME</code> is best for data that will strongly benefit from n
 :* '''Physical location:''' Local system disk
 :* '''Environment variable:''' <code>$TMPDIR</code> (not set on head node)
 
-The system drives on the aida partition are NVMe (~700GB available on c00[17-22], ~3TB on c00[71-76]). On the atlas partition, c00[01-02,04-12,59-64,66-70] have SSDs with ~80GB available, and c00[13-16,31-35,37,40-43,45-50,52-58] have HDDs with ~400GB available.
+The system drives on the nodes are NVMe (~700GB available on c00[10-15], ~3TB on c00[16-21]). 
 
 It's usually better to use this for intermediate files where possible, rather than BeeGFS (or $HOME).
 
@@ -51,7 +51,7 @@ Be careful to sanity-check the path before using this method to clean up at the 
 :* '''Physical location:''' Two dedicated servers (bee-1 and bee-2) and four JBODs
 :* '''Environment variable:''' N/A
 :* '''Share type:''' BeeGFS
-:* '''Network:''' 100Gb Infiniband (two links per server) and 10Gb Ethernet (1Gb Ethernet to atlas partition)
+:* '''Network:''' 100Gb Infiniband (two links per server) and 10Gb Ethernet
 
 This is a high-performance parallel filesystem hosted on two identical servers.
 
@@ -65,7 +65,7 @@ Even though this filesystem has features for high-availability and fault-toleran
 
 === Fast pool ===
 
-This pool uses NVMe drives for low latency and high bandwidth and IOPS. It is specifically intended for staging data that is written once and read many times. Some examples include machine learning experiments that use the same data repeatedly (especially concurrently from multiple clients), or actively used Singularity containers or Anaconda environments (which would presumably be copied to $TMPDIR before use).
+This pool uses NVMe drives for low latency and high bandwidth and IOPS. It is specifically intended for staging data that is written once and read many times. Some examples include machine learning experiments that use the same data repeatedly (especially concurrently from multiple clients), or images for actively used Apptainer containers or Anaconda environments to be copied to $TMPDIR before use.
 
 The recommended usage is to copy the data to the fast pool before running a series of experiments, leave it there for the days or weeks of active usage, then remove it when done.
 
@@ -153,13 +153,13 @@ These tests used IOR with 60 client processes spread across 5 machines on a 100G
 
 Cached performance is different between the two pools because their caches work differently and the pools have different numbers of workers handling requests, etc. The Fast pool uses the page cache provided by the OS, while the Bulk pool uses the ARC cache provided by ZFS.
 
-Note that the nodes on the atlas partition no longer have Infiniband support, so all other traffic shares the same single 1Gb Ethernet link with BeeGFS. These measurements were made while the arrays were near empty, so write performance likely declined as the ZFS arrays in the bulk pool became fragmented, but also before the bulk pool capacity and disk count were doubled, which should increase performance.
+These measurements were made while the arrays were near empty, so write performance likely declined as the ZFS arrays in the bulk pool became fragmented, but also before the bulk pool capacity and disk count were doubled, which should increase performance.
 
 === BeeGFS Optional Settings Status ===
 
 BeeGFS has optional settings that might be of interest on our cluster. In most cases, the defaults were kept, but we can consider changing them if there's a need.
 
-:* storeClientACLs (Disabled). More granular controls for setting access permissions on files; BeeGFS can use the ACL mechanism supported by the underlying metadata filesystem and client. Note that ACLs would be lost copying files between this and /home, for example. Currently, the underlying metadata filesystems are ext4 (with ACLs supported by default).
+:* storeClientACLs (Disabled). More granular controls for setting access permissions on files; BeeGFS can use the ACL mechanism supported by the underlying metadata filesystem and client. Note that ACLs would be lost copying files between this and the /home NFS share, for example. Currently, the underlying metadata filesystems are ext4 (with ACLs supported by default).
 :* sysAllowUserSetPattern (Disabled). Lets users change the stiping pattern, storage pool, and mirroring status of individual directories of files. This requires a bit of extra knowledge of the system to use.
 :* tuneUseGlobalAppendLocks/tuneUseGlobalFileLocks (Disabled). Would make file locking work for concurrent access from multiple clients work the way it does locally.
 
@@ -169,7 +169,7 @@ BeeGFS has optional settings that might be of interest on our cluster. In most c
 :* '''Physical location:''' Head node system drive
 :* '''Environment variable:''' N/A
 :* '''Share type:''' NFS v3
-:* '''Network:''' 10Gb Ethernet (1Gb to atlas partition)
+:* '''Network:''' 25Gb Ethernet
 
 This is on a RAID1 pair of SATA SSD drives, and therefore slower than $HOME. 
 
@@ -179,7 +179,7 @@ This directory is on a RAID1 pair of SATA SSD drives on the head node, and there
 
 == Permissions ==
 
-ACL support is not currently enabled on any AIDA filesystems, so this is limited to regular POSIX permissions.
+ACL support is not currently enabled on any AIDA filesystem shares (though it might be available for local access), so this is limited to regular POSIX permissions.
 
 The default umask is 0022, which means the default permissions on files and directories you create will be such at everyone can read them, and only the owner can write to them. If you want this to generally be different, you can change your own umask in <code>~/.bashrc</code> or equivalent.
 
@@ -195,9 +195,8 @@ If you want others to be able to create and modify, but not delete or rename, fi
 
 === Groups ===
 
-The groups bs54_0001 and rab38_0001 correspond to all AIDA users, and those with access to the aida partition, respectively. 
+The rab38_0001 group corresponds to all AIDA users. 
 
 There are also a few local groups defined for shared access to different data directories, which were created for specific project teams, etc. To list them, run <code><nowiki>getent group | grep bs54_0001_</nowiki></code>.
 
 Creating new groups or changing their memberships requires submitting a CAC ticket.
-
