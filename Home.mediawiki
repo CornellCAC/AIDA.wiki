@@ -249,7 +249,7 @@ See the [[AIDA Filesystems]] page for more information.
 :** '''normal''' is for typical jobs using reasonable amounts of resources for reasonable runtimes.
 :** '''high''' is good to use for jobs that are higher priority (deadlines), need short turnaround (quick debugging, incremental testing on small datasets, or quick interactive work) or would otherwise get wrongly starved for resources; please coordinate usage with the other users who have queued jobs. It can also be used in some cases to jump ahead of your own queued jobs, but reducing the priority of the other job with <code>--nice</code> is better. '''Do not abuse.'''
 :** '''urgent''' is for tight deadlines and other emergencies where jobs need to jump ahead of even high-priority ones. Access to this QOS will only be granted temporarily (for a specific time window) with specific permission from the cluster owner.
-:* the '''long''' QOS is intended for CPU nodes and can only be used on the '''regular''' partition. It has a much longer time limit to accommodate jobs using long-running software that can't use checkpoints.
+:* The '''long''' QOS is intended for CPU nodes and can only be used on the '''regular''' partition. It has a much longer time limit to accommodate jobs using long-running software that can't use checkpoints.
 :* Use <code>sacctmgr show qos</code> for a current list of QOS and associated limits, and <code><nowiki>sacctmgr show assoc user=<username></nowiki></code> for your own limits and QOS access.
 
 === Priority ===
@@ -538,7 +538,7 @@ How your profile configuration files are used can be confusing, due to the way s
 :* It's easy for user config files to be missing or broken. Compare your files to the default ones in /etc/skel/ to fix anything missing, in particular:
 :** '''~/.bash_profile''' should have lines that load ~/.bashrc, and add $HOME/.local/bin and $HOME/bin to PATH. Note that ~/.bash_profile would override ~/.profile if present and if the shell is <code>bash</code>, so be careful about that.
 :** '''~/.bashrc''' should have lines that load /etc/bashrc (which in turn loads /etc/profile.d/*) and <code>~/.bashrc.d/</code>.
-:** Without those instructions in bashrc and bash_profile, your environment might be significantly different .
+:** Without those instructions in bashrc and bash_profile, your environment might be significantly different.
 :** You might also be interested in the defaults for zsh, ksh, and emacs (or at least copy them over if missing).
 :* Your '''default shell''' is probably <code>/bin/sh</code> which can have legacy behavior, but <code>bash</code> is recommended, and some tools might assume that's what you're using. You can check your default shell with <code>echo $SHELL</code>, and the list of available ones with <code>chsh -l</code>. However, it is set through CAC's Active Directory, so you can only change it to <code>bash</code> (or your preferred shell) by submitting a ticket to CAC (not with <code>chsh</code>). This is the shell you see when using <code>ssh</code> or <code>salloc</code>.
 :** One type of legacy behavior is that <code>sh</code> login shells will look for <code>.profile</code>, not <code>.bash_profile</code>, while a new user's <code>$HOME</code> will come with <code>.bash_profile</code>. This is because the OS config assumes people use <code>bash</code>, which CAC's user account system overrides this to <code>sh</code>.
