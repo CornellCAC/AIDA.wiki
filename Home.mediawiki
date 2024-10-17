@@ -256,7 +256,7 @@ See the [[AIDA Filesystems]] page for more information.
 
 :* The priority calculation for queued jobs can be seen with the <code>sprio</code> command, and current priority coefficients can be seen in the output of <code>scontrol show config</code>.
 :* The job's QOS determines the overall job priority, and jobs in a higher priority tier will always be selected first for available resources.
-:* Jobs on the full partition get a boost to their priority value, compared to those on the regular partitio.
+:* Jobs on the full partition get a boost to their priority value, compared to those on the regular partition.
 :* A fairshare policy generally causes jobs from users with lower usage to run earlier; use <code>sshare -a</code> to see current fairshare values; jobs run under the '''allaccess''' account get a higher fairshare value.
 :* The job's age (time queued) also increases priority, so that jobs from high-usage users run eventually.
 :* You can reduce your job's priority voluntarily with the <code>--nice</code> option.
