@@ -37,7 +37,7 @@ It's usually better to use this for intermediate files where possible, rather th
 
 If you are doing a lot of small reads or writes, or doing multiple passes over your data, then it is probably best to copy your input to <code>$TMPDIR</code>, do your work there, and copy your results back out to BeeGFS. If you're doing a single pass through your data or writing all your output in one shot at the end, then it's fine to work directly on BeeGFS.
 
-<code>/tmp/</code> is private to each job (not visible from other jobs, even those run by the same user) and is deleted when the job ends. 
+<code>/tmp/</code> is private to each job (not visible from other jobs, even those run by the same user) and is deleted when the job ends. This is controlled by the [https://slurm.schedmd.com/archive/slurm-23.11.6/job_container.conf.html Slurm job_container/tmpfs plugin].
 
 == BeeGFS parallel filesystem ==
 
