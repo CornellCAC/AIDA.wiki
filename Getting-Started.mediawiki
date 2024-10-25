@@ -107,7 +107,7 @@ GPU 0: Tesla V100-PCIE-16GB (UUID: GPU-b3ec5356-f48f-6c65-570e-6dd50d74776c)
 logout
 </pre>
 
-You can alternatively create a job allocation with <code><nowiki>salloc</nowiki></code> or <code><nowiki>sbatch</nowiki></code>, then use <code><nowiki>srun --pty --jobid=<jobid> bash</nowiki></code> to launch an interactive job step within that allocation (you may need to be careful about resource scheduling among the different steps in your job). 
+You can alternatively create a job allocation with <code><nowiki>salloc</nowiki></code> or <code><nowiki>sbatch</nowiki></code>, then use <code><nowiki>srun --pty --jobid=<jobid> --overlap bash</nowiki></code> to launch an interactive job step within that allocation. 
 
 While interactive allocations can be useful for debugging and testing your code, and to understand the execution environment on the compute nodes, it's best to quickly transition to using batch jobs.
 
