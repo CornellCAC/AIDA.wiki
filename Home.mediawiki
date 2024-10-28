@@ -477,7 +477,8 @@ Note: By default, your home directory will contain a <code>.bash_profile</code>,
 :* Node feature lists updated to account for new and removed hardware.
 :* Some changes to QOS and resource and time limits; use commands like <code>sacctmgr</code> to view details.
 :* Job confinement now uses cgroups v2 (previously used v1).
-:* <code>/tmp</code> or <code>$TMPDIR</code> is now in a private directory on local disk. It is only accessible from within the job, and is deleted when the job ends. It can no longer be used to store persistent data or to share data between different jobs. If you save your job output there, be sure to copy it to a persistent filesystem before your job ends. This is controlled by the [https://slurm.schedmd.com/archive/slurm-23.11.6/job_container.conf.html Slurm job_container/tmpfs plugin].
+:* <code>/tmp</code> (which is also <code>$TMPDIR</code>) and <code>/var/tmp</code> are now in a private directory on local disk. It is only accessible from within the job, and is deleted when the job ends. It can no longer be used to store persistent data or to share data between different jobs. If you save your job output there, be sure to copy it to a persistent filesystem before your job ends. This is controlled by the [https://slurm.schedmd.com/archive/slurm-23.11.6/job_container.conf.html Slurm job_container/tmpfs plugin].
+:* <code>/dev/shm</code> (shared memory ramdisk) is also private for each job and deleted when the job ends, via the [https://slurm.schedmd.com/archive/slurm-23.11.6/job_container.conf.html Slurm job_container/tmpfs plugin].
 :* When using <code>srun --jobid</code> to run a new interactive shell within an existing job allocation, use <code>--overlap</code> (instead of <code>-s</code>, which was used in earlier versions). You no longer need to explicitly specify 0 GPUs or other GRES, as the overlap option can now handle those.
 
 == Example Slurm Info Commands ==
