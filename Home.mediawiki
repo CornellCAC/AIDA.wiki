@@ -401,9 +401,10 @@ Some container images that you might find useful enough without modification are
 ! Path
 ! Notes
 |-
-| CPLEX 22.1.1 || <pre>/opt/ohpc/pub/software/ibm/ILOG/CPLEX_Studio221/</pre>
+| CPLEX 22.1.1 || <pre>/opt/ohpc/pub/apps/ibm/ILOG/CPLEX_Studio2211/</pre>
 |
 * <code>module load cplex</code>
+* ''If using with Python, be sure the intended version (3.8&ndash;3.10) is already in the path before loading the cplex module.''
 |-
 | CUDA 12.6.2 || <pre>/usr/local/cuda-12.6/</pre>
 |
