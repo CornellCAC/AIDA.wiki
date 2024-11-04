@@ -191,6 +191,9 @@ If you want others to be able to create and modify, but not delete or rename, fi
 
 The rab38_0001 group corresponds to all AIDA users. 
 
-There are also a few local groups defined for shared access to different data directories, which were created for specific project teams, etc. To list them, run <code><nowiki>getent group | grep bs54_0001_</nowiki></code>.
-
-Creating new groups or changing their memberships requires submitting a CAC ticket.
+If you would like a custom group for access control to your project data:
+:* A Cornell faculty or staff member can request a [https://www.cac.cornell.edu/Services/projects.aspx CAC project] as a PI, and can choose a proxy to help manage adding/removing users. 
+:* This will result in a new UNIX group that can be assigned to files/directories using the <code>chgrp</code> command (if you already have a CAC project with suitable membership, you can also use that group). 
+:* The PI or proxy can add/remove users, or ask them to submit a request form associated with the project.
+:* If a user does not have a Cornell NetID, and is already a member of another CAC project (including rab38_0001), the PI or proxy would submit a CAC ticket to have them added to the project (their username would likely start with "spec").
+:* If the file/directory owner of such data is no longer at Cornell, or an active AIDA user, or responsible for the project, an admin would need to change the ownership to a different user (by submitting a CAC ticket). 
