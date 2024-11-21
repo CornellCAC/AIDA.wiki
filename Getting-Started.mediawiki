@@ -64,50 +64,86 @@ To make things a bit safer, you can add a password to the keypair, and use ssh-a
 
 === Interactive work ===
 
-When using <code><nowiki>srun</nowiki></code> in this way for interactive work, your terminal session will be blocked and wait until the requested resources are available. Canceling the command, closing the parent shell, or exiting will cancel the job request as well (though certain conditions will prevent this, so you should always use a command like <code><nowiki>squeue</nowiki></code> or check the console output to verify that it was canceled or terminated).
+''The [https://slurm.schedmd.com/archive/slurm-23.11.6/faq.html#prompt Slurm FAQ] now recommends using <code>salloc</code> for interactive jobs instead of <code>srun --pty</code>.''
 
-For interactive work, it is recommended to make your session robust to SSH disconnects, such as with <code><nowiki>tmux</nowiki></code> (<code><nowiki>mosh</nowiki></code> is also an option). First create a session:
+When using <code><nowiki>salloc</nowiki></code> in this way for interactive work, your terminal session will be blocked and wait until the requested resources are available. Canceling the command, closing the parent shell, or exiting will cancel the job request as well (though certain conditions will prevent this, so you should always use a command like <code><nowiki>squeue</nowiki></code> or check the console output to verify that it was canceled or terminated).
+
+For interactive work, it is recommended to make your session robust to SSH disconnects, such as with <code><nowiki>tmux</nowiki></code> (<code><nowiki>mosh</nowiki></code> is also an option). Typically, it is recommended to use tmux on the head node. ''If you have a reason to use it within interactive jobs on a compute node, this is possible to, but it adds some complexity.''
+
+First create a session:
 
 <pre>
-[username@aida ~]$ tmux new-session -s mysession
+[username@aida2 ~]$ tmux new-session -s mysession
 </pre>
 
 For example, you can detach from this session at any time with <code>Ctrl-b d</code>, and the same will happen if SSH disconnects. Then you can reconnect to the existing session like this:
 
 <pre>
-[username@aida ~]$ tmux a -t mysession
+[username@aida2 ~]$ tmux a -t mysession
 </pre>
 
-You can compile your code and do other light organizational/prep tasks on the head node. Then, for example, you can do the following to start a one-hour interactive job with a small GPU, 2 cores (4 logical CPUs or hyperthreads) and open a bash pseudoterminal for interactive work:
+You can compile your code and do other light organizational/prep tasks on the head node. Then, for example, you can do the following to start a one-hour interactive job with a small GPU, 2 cores (4 logical CPUs or hyperthreads) and open a bash pseudoterminal (or your default shell) for interactive work:
 
 <pre>
-[username@aida ~]$ srun --pty -p full -J inter-1g.10gb-demo -G 1g.10gb:1 -c 4 -N 1 -n 1 --mem=8000M -t 1:00:00 bash
+[username@aida2 ~]$ salloc -p full -J inter-1g.10gb-demo -G 1g.10gb:1 -c 4 -N 1 -n 1 --mem=8000M -t 1:00:00
 </pre>
 
-The -N, -n, --mem, and -t values are optional here because they're actually the defaults; -J names the job so it's recognizable in the queue (also optional). Also consider whether you want a login ("bash -l") or non-login ("bash") shell. In this example, <code><nowiki>bash</nowiki></code> is just the command you want to run in your pseudoterminal, and it could be any command; however, you will likely want to run some kind of shell or interpreter for interactive work. Once the job is running, you can run your actual tasks and exit when done. In this example, we just inspect the available GPU(s) and exit:
+The -N, -n, --mem, and -t values are optional here because they're actually the defaults; -J names the job so it's recognizable in the queue (also optional). 
+
+This will launch an interactive non-login shell as specified by <code>$SHELL</code> (usually this is your default shell). More specifically, it will internally launch srun with the options specified in the configuration:
 
 <pre>
-[username@c0075 ~]$ nvidia-smi -L
+$ scontrol show config | grep InteractiveStepOptions
+InteractiveStepOptions  = --interactive --preserve-env --pty $SHELL
+</pre>
+
+If you want a login shell or a different shell, you could just launch a new one as a child of the provided shell (or you could temporarily override the value of $SHELL for your salloc command).
+
+Once the job is running, you can run your actual tasks and exit when done. In this example, we just inspect the available GPU(s) and exit:
+
+<pre>
+[username@c0020 ~]$ nvidia-smi -L
 GPU 0: NVIDIA A100 80GB PCIe (UUID: GPU-12e37e96-ef9b-09db-341d-a5b927e06127)
   MIG 1g.10gb     Device  0: (UUID: MIG-35c600c7-1b16-533c-ba36-65ef46e3ae81)
 GPU 1: NVIDIA A100 80GB PCIe (UUID: GPU-b641f330-a81f-f44c-881e-bb2e15b8bf58)
 GPU 2: NVIDIA A100 80GB PCIe (UUID: GPU-c08aa9e0-f2bd-aa0f-6774-e76025b9b9ab)
 GPU 3: NVIDIA A100 80GB PCIe (UUID: GPU-650cf42b-27f6-3b0a-56bb-42af1e5495e0)
-[username@c0075 ~]$ exit
+[username@c0020 ~]$ exit
 logout
 </pre>
 
 Here's another example requesting a V100 GPU instead:
 
 <pre>
-[username@aida ~]$ srun --pty -p full -J inter-v100-demo -G v100:1 -c 4 -N 1 -n 1 --mem=8000M -t 1:00:00 bash
-[username@c0019 ~]$ nvidia-smi -L
+[username@aida2 ~]$ salloc -p full -J inter-v100-demo -G v100:1 -c 4 -N 1 -n 1 --mem=8000M -t 1:00:00
+[username@c0011 ~]$ nvidia-smi -L
 GPU 0: Tesla V100-PCIE-16GB (UUID: GPU-b3ec5356-f48f-6c65-570e-6dd50d74776c)
-[username@c0019 ~]$ exit
+[username@c0011 ~]$ exit
 logout
 </pre>
 
-You can alternatively create a job allocation with <code><nowiki>salloc</nowiki></code> or <code><nowiki>sbatch</nowiki></code>, then use <code><nowiki>srun --pty --jobid=<jobid> --overlap bash</nowiki></code> to launch an interactive job step within that allocation. 
+You can alternatively create a job allocation with <code><nowiki>salloc --no-shell</nowiki></code> or <code><nowiki>sbatch</nowiki></code> with some script that doesn't immediately exit, then use something like <code><nowiki>srun --pty --jobid=<jobid> --overlap $SHELL</nowiki></code> to launch an interactive job step within that allocation. 
+
+The following would create a persistent tmux session on a compute node within a new job allocation (there would be complications if tmux is also being used on the head node or locally, but it's still possible).
+
+<pre>
+# Create a job allocation in which we can later run tasks
+[username@aida2 ~]$ salloc --no-shell
+salloc: Granted job allocation <jobid>
+salloc: Nodes c0013 are ready for job
+# Create a persistent tmux session on the compute node, 
+# and keep step running until the tmux session ends
+[username@aida2 ~]$ srun --overlap --jobid <jobid> bash -c "tmux new -d -s mysession; while tmux has-session -t mysession 2>/dev/null; [ \$? -eq 0 ]; do sleep 60; done" &
+# Attach to the tmux session on the compute node
+[username@aida2 ~]$ srun --overlap --pty --jobid <jobid> tmux a -t mysession
+[username@c0013 ~]$ tmux display-message -p '#S'
+mysession
+# Exit the tmux shell, which will also end the session (the step will end soon after).
+# To keep the tmux session running, you would detach instead.
+[username@c0013 ~]$ exit
+# End allocation when done, otherwise it would remain until timeout
+[username@aida2 ~]$ scancel <jobid>
+</pre>
 
 While interactive allocations can be useful for debugging and testing your code, and to understand the execution environment on the compute nodes, it's best to quickly transition to using batch jobs.
 
@@ -118,7 +154,7 @@ A batch job will be queued to run automatically where and when the requested res
 The following script will do the same as the above, plus print additional information about the job environment:
 
 <pre>
-#!/bin/bash -l
+#!/bin/bash
 # Request the full partition, which contains most GPU nodes.
 #SBATCH -p full
 # Name the job so it's meaningful in the job list
@@ -162,9 +198,9 @@ echo "CUDA_VISIBLE_DEVICES = $CUDA_VISIBLE_DEVICES"
 Assuming it's named <code><nowiki>batch-demo.sh</nowiki></code>, the output will be like the following:
 
 <pre>
-[ username@aida ~ ]$ sbatch batch-demo.sh
+[ username@aida2 ~ ]$ sbatch batch-demo.sh
 Submitted batch job 610459
-[ username@aida ~ ]$ cat slurm-610459.out
+[ username@aida2 ~ ]$ cat slurm-610459.out
 Hostname = c0012
 SLURM_JOB_ID = 610459
 SLURM_JOB_NAME = batch-demo
@@ -237,9 +273,9 @@ for i in range(torch.cuda.device_count()):
 With output if named <code><nowiki>batch-demo.py</nowiki></code>:
 
 <pre>
-[ username@aida ~ ]$ sbatch batch-demo.py
+[ username@aida2 ~ ]$ sbatch batch-demo.py
 Submitted batch job 610482
-[ username@aida ~ ]$ cat slurm-610482.out
+[ username@aida2 ~ ]$ cat slurm-610482.out
 Hostname = c0011
 SLURM_JOB_ID = 610482
 SLURM_JOB_NAME = batch-demo
