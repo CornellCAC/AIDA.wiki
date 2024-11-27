@@ -13,8 +13,6 @@ This guide is intended to point you to resources to get started using the AIDA c
 :* Submit a [https://github.com/CornellCAC/AIDA/wiki#account-requests new account request].
 :* For new CAC users, [https://www.cac.cornell.edu/services/myacct.aspx reset your password] once the account is created.
 :* Connect to the cluster head node from a terminal window with SSH: <code><nowiki>ssh <username>@aida.cac.cornell.edu</nowiki></code>.
-:* (Optional) submit a CAC ticket to change your [https://github.com/CornellCAC/AIDA/wiki/#profile-tips default shell] to <code><nowiki>bash</nowiki></code> (or whatever you prefer). '''By default it's <code>sh</code>, which has some legacy behavior.'''
-:* Be careful about your user config files. You may want to link bash/sh profiles: <code><nowiki>ln -s ~/.bash_profile ~/.profile</nowiki></code> or call one from the other, especially if you didn't change your shell. '''If you leave things the way they are by default on your account, many things won't work quite as expected.'''
 
 == Getting started guides ==
 
