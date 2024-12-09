@@ -4,6 +4,7 @@ There are several relevant directories/filesystems on the AIDA head and compute 
 
 :* Personal home directory: <code><nowiki>/home/fs01/<username>/</nowiki></code> or <code>$HOME</code>
 :* Local scratch space: <code>/tmp/</code> or <code>$TMPDIR</code>
+:* Locally staged data: <code>/staging/</code>
 :* OpenHPC modules: <code>/opt/ohpc/pub/</code>
 :* BeeGFS parallel filesystem: <code>/mnt/beegfs/</code>
 
@@ -38,6 +39,19 @@ It's usually better to use this for intermediate files where possible, rather th
 If you are doing a lot of small reads or writes, or doing multiple passes over your data, then it is probably best to copy your input to <code>$TMPDIR</code>, do your work there, and copy your results back out to BeeGFS. If you're doing a single pass through your data or writing all your output in one shot at the end, then it's fine to work directly on BeeGFS.
 
 <code>/tmp</code> is private to each job (not visible from other jobs, even those run by the same user) and is deleted when the job ends. This is controlled by the [https://slurm.schedmd.com/archive/slurm-23.11.6/job_container.conf.html Slurm job_container/tmpfs plugin]. <code>/var/tmp</code> and <code>/dev/shm</code> are also handled this way.
+
+== Locally staged data ==
+
+:* '''Path:''' <code>/staging/</code>
+:* '''Physical location:''' Local system disk (compute nodes only)
+
+The system drives on the nodes are NVMe (~700GB available on c00[10-15], ~3TB on c00[01-09,16-21]). 
+
+Data stored here behaves like <code>$TMPDIR</code> usually does without job containment (any user can create directories, which should then be writable only by them by default). Therefore, data here is persistent until you delete it yourself. One good reason to use this would be to stage data that will be used on the node by many jobs (including those in job arrays), if large enough to be inefficient to copy to <code>$TMPDIR</code> at job start, and if using an access patterns unsuitable for BeeGFS (including the fast pool) or $HOME.
+
+You should use a top-level directory name that makes the owner and purpose clear, so that it's easy to identify what's outdated and to avoid naming conflicts, and delete it when no longer being actively used.
+
+Consider only using this for significant amounts of data when the node(s) are in a reservation, since the amount of local space isn't checked or allocated to jobs, so keeping the disk full could cause problems for others' jobs.
 
 == BeeGFS parallel filesystem ==
 

@@ -1,7 +1,7 @@
 == AIDA General Information ==
 :* AIDA is a private cluster with restricted access to members of the '''rab38_0001''' project
 :* Head node:  '''aida.cac.cornell.edu''' accessed via ssh (aida2.cac.cornell.edu also works as an alias)
-:* Running [https://docs.rockylinux.org/release_notes/9_4/ Rocky 9.4] and built with [https://github.com/openhpc/ohpc/wiki/3.x OpenHPC 3.1] and [https://slurm.schedmd.com/archive/slurm-23.11.6/ Slurm 23.11.6]
+:* Running [https://docs.rockylinux.org/release_notes/9_4/ Rocky 9.4] and built with [https://github.com/openhpc/ohpc/wiki/3.x OpenHPC 3.2] and [https://slurm.schedmd.com/archive/slurm-23.11.10/ Slurm 23.11.10]
 :*  17 GPU nodes (most with additional access restriction):
 :** 6 with V100 GPUs (c0010-c0015)
 :** 6 with A100 GPUs (c0016-c0021)
@@ -157,7 +157,7 @@ See the [[AIDA Filesystems]] page for more information.
 :* Data not in active use should be archived elsewhere and removed from the cluster.
 
 == Scheduler ==
-:* The cluster scheduler is [https://slurm.schedmd.com/archive/slurm-23.11.6/ Slurm v23.11.6].
+:* The cluster scheduler is [https://slurm.schedmd.com/archive/slurm-23.11.10/ Slurm v23.11.10].
 :* See the [https://www.cac.cornell.edu/TechDocs/clusterinfo/slurm/ Slurm documentation page] for details.
 
 === Requesting GPUs ===
@@ -166,7 +166,7 @@ See the [[AIDA Filesystems]] page for more information.
 :** MIG instances are intended for single-GPU tasks, especially ones that don't keep a full GPU busy, such as interactive work, debugging, testing, and jobs that only use a GPU some of the time. 
 :** It is recommended not to do GPU-GPU communication on MIG instances.
 :** Pay attention to which sizes are the most useful; they can be reconfigured periodically based on demand.
-:* Use [https://slurm.schedmd.com/archive/slurm-23.11.6/sinfo.html sinfo] to list the GPU resources available for scheduling:
+:* Use [https://slurm.schedmd.com/archive/slurm-23.11.10/sinfo.html sinfo] to list the GPU resources available for scheduling:
 
     $ sinfo -o "%20N  %10c  %10m  %50G"
 
@@ -177,13 +177,13 @@ See the [[AIDA Filesystems]] page for more information.
 :** <code><nowiki>--gpus-per-node 2g.20gb:2</nowiki></code> to request 2 2g.20gb MIG instances per job node. 
 :** <code><nowiki>--gpus a100:2</nowiki></code> to request 2 entire A100 GPUs, total for this job.
 :** See also the other <code><nowiki>--gpu*</nowiki></code> and <code><nowiki>*-per-gpu</nowiki></code> options in the slurm docs, e.g., to request RAM or CPUs proportional to the GPU count.
-:*** Note that the <code>cpus-per-gpu</code> option doesn't appear to always distribute the CPUs across nodes in proportion to the GPU count as it should in slurm 23.11.6, which means <code>srun</code> might not inherit job settings as expected from <code>sbatch</code>, for example. This can cause it to fail starting the job step, or give it the wrong CPU affinity. You can still use this if you don't mind CPUs being allocated disproportionately, but you might need to either specify more precise resources to <code>srun</code> or in some cases options like <code>--overlap -O --gres none</code> (for <code>srun</code> within a job allocation, not <code>sbatch</code> itself) might work.
+:*** Note that the <code>cpus-per-gpu</code> option doesn't appear to always distribute the CPUs across nodes in proportion to the GPU count as it should in slurm 23.11.10, which means <code>srun</code> might not inherit job settings as expected from <code>sbatch</code>, for example. This can cause it to fail starting the job step, or give it the wrong CPU affinity. You can still use this if you don't mind CPUs being allocated disproportionately, but you might need to either specify more precise resources to <code>srun</code> or in some cases options like <code>--overlap -O --gres none</code> (for <code>srun</code> within a job allocation, not <code>sbatch</code> itself) might work.
 
 === Job Containment === 
 
-:* [https://slurm.schedmd.com/archive/slurm-23.11.6/cgroups.html Cgroups] restrict jobs to the requested CPU, RAM, and GPU resources, and terminate all tasks when the job ends.
+:* [https://slurm.schedmd.com/archive/slurm-23.11.10/cgroups.html Cgroups] restrict jobs to the requested CPU, RAM, and GPU resources, and terminate all tasks when the job ends.
 :** Jobs will not use additional idle resources on the nodes, and will have a access to swap equal to 20% of the assigned RAM.
-:** If you don't request enough CPUs, your threads will still be restricted to the requested core count rather than spreading out and competing with other jobs. Note that in recent slurm versions, <code>srun --pty</code> will generally grab all the allocated CPUs, and won't behave as you might expect in all but the simplest cases. The [https://slurm.schedmd.com/archive/slurm-23.11.6/faq.html#prompt FAQ] recommends using <code>salloc</code> for interactive jobs instead.
+:** If you don't request enough CPUs, your threads will still be restricted to the requested core count rather than spreading out and competing with other jobs. Note that in recent slurm versions, <code>srun --pty</code> will generally grab all the allocated CPUs, and won't behave as you might expect in all but the simplest cases. The [https://slurm.schedmd.com/archive/slurm-23.11.10/faq.html#prompt FAQ] recommends using <code>salloc</code> for interactive jobs instead.
 :** Disk cache for the files you use, memory fragmentation, etc., count towards RAM usage, so you might need more than you think; allocation of more RAM will fail or the kernel will start killing your processes if RAM is over-committed.
 :** Only the requested GPUs (or MIG instances) will be visible, e.g., to <code>nvidia-smi</code>.
 :** You can only <code>ssh</code> to a compute node if you have a running job, and the shell will run in the cgroup context of the job it finds.
@@ -236,6 +236,7 @@ See the [[AIDA Filesystems]] page for more information.
 :** <code><nowiki>cpu-(6154|6348|8462)</nowiki></code>: CPU Model
 :** <code><nowiki>[no-]simd-(avx512|amx)</nowiki></code>: SIMD extensions supported (or not supported)
 :** <code><nowiki>(volta|ampere|hopper)</nowiki></code>: GPU architecture codename
+:** <code><nowiki>[no-]gpu</nowiki></code>: GPU of any kind present (or not)
 :** <code><nowiki>[no-]gpu-(v100|a100|h100|1g.10gb|2g.20gb|3g.40gb|4g.40gb|7g.80gb)</nowiki></code>: Specific GPU types present (or not); #g.##gb refer to A100 MIG instances
 :** <code><nowiki>[no-]gpucc-(7.0|8.0|9.0)</nowiki></code>: Nvidia compute capability supported (or not)
 :** <code><nowiki>ib-(100g|2x400g)</nowiki></code>: Infiniband support/speed
@@ -246,7 +247,7 @@ See the [[AIDA Filesystems]] page for more information.
 
 === QOS ===
 
-:* Time limits and priority are specified by [https://slurm.schedmd.com/archive/slurm-23.11.6/qos.html QOS].
+:* Time limits and priority are specified by [https://slurm.schedmd.com/archive/slurm-23.11.10/qos.html QOS].
 :* Each partition has a QOS with default limits, with the prefix <code>p-</code>, i.e., '''p-regular''' and '''p-full'''.
 :* The default job QOS for each user is '''normal''', which currently doesn't modify the partition QOS limits in any way; others can be chosen with the <code>-q</code> option.
 :* The '''low''', '''high''', and '''urgent''' QOS get modified priority, and have different time limits; '''high''' is sometimes restricted, and '''urgent''' always requires cluster owner permission.
@@ -267,10 +268,10 @@ See the [[AIDA Filesystems]] page for more information.
 :* You can reduce your job's priority voluntarily with the <code>--nice</code> option.
 :* Job size has a minimal effect.
 :* Related Slurm documentation:
-:** [https://slurm.schedmd.com/archive/slurm-23.11.6/priority_multifactor.html Multi-factor job priority]
-:** [https://slurm.schedmd.com/archive/slurm-23.11.6/qos.html QOS]
-:** [https://slurm.schedmd.com/archive/slurm-23.11.6/priority_multifactor3.html Fair-share algorithm]
-:** Commands: [https://slurm.schedmd.com/archive/slurm-23.11.6/sacctmgr.html sacctmgr], [https://slurm.schedmd.com/archive/slurm-23.11.6/sbatch.html sbatch], [https://slurm.schedmd.com/archive/slurm-23.11.6/scontrol.html scontrol], [https://slurm.schedmd.com/archive/slurm-23.11.6/sprio.html sprio], [https://slurm.schedmd.com/archive/slurm-23.11.6/sshare.html sshare]
+:** [https://slurm.schedmd.com/archive/slurm-23.11.10/priority_multifactor.html Multi-factor job priority]
+:** [https://slurm.schedmd.com/archive/slurm-23.11.10/qos.html QOS]
+:** [https://slurm.schedmd.com/archive/slurm-23.11.10/priority_multifactor3.html Fair-share algorithm]
+:** Commands: [https://slurm.schedmd.com/archive/slurm-23.11.10/sacctmgr.html sacctmgr], [https://slurm.schedmd.com/archive/slurm-23.11.10/sbatch.html sbatch], [https://slurm.schedmd.com/archive/slurm-23.11.10/scontrol.html scontrol], [https://slurm.schedmd.com/archive/slurm-23.11.10/sprio.html sprio], [https://slurm.schedmd.com/archive/slurm-23.11.10/sshare.html sshare]
 
 === Resource Limits ===
 
@@ -304,7 +305,7 @@ To unload a module:
 $ module unload <software>
 
 To swap compilers:
-$ module swap gnu13 intel
+$ module swap gnu14 intel
 
 Use "module spider" to find all possible modules and extensions.
 Use "module keyword key1 key2 ..." to search for all possible modules matching
@@ -418,9 +419,10 @@ Some container images that you might find useful enough without modification are
 * <code>module load cuda/12.6</code>
 * ''Only specific recent version(s) are included for convenience; for specific version needs needs, please install in your own environment.''
 |-
-| GCC 13.2 || <pre>/opt/ohpc/pub/compiler/gcc/13.2.0/</pre>
+| GCC 14.2 || <pre>/opt/ohpc/pub/compiler/gcc/14.2.0/</pre>
 |
-* <code>module load gnu13</code> (Loaded by default)
+* <code>module load gnu14</code> (Loaded by default)
+* gnu13 is still also available as a module
 |-
 | Intel Compiler 2023.2.1, 2024.0.0, 2024.2.1 || 
 * <pre>/opt/ohpc/pub/moduledeps/intel/</pre>
@@ -436,7 +438,7 @@ Some container images that you might find useful enough without modification are
 * ''Loads license only; please install the software itself in your own environment.''
 * ''We have access to an Academic license, which includes concurrent use as long as it is only used for academic research and/or coursework related to academic studies, and not for any commercial or governmental project.''
 |-
-| Open MPI 5.0.3 || <pre>/opt/ohpc/pub/mpi/openmpi5-gnu13/5.0.3/</pre>
+| Open MPI 5.0.5 || <pre>/opt/ohpc/pub/mpi/openmpi5-gnu14/5.0.5/</pre>
 |
 * <code>module load openmpi5</code> (Loaded by default)
 |}
@@ -450,7 +452,7 @@ Software will generally only be installed system-wide if:
 :* It's required for licensing reasons, subject to additional direct approval by the cluster owner (potentially only the license infrastructure will be installed).
 :* It can't be installed by the mechanisms above, or is version-stable and widely used, with direct approval of the cluster owner. 
 
-== Oct 2024 System Upgrade ==
+== Oct/Dec 2024 System Upgrades ==
 
 === Home Directories === 
 :* New <code>$HOME</code> directories are empty.
@@ -471,7 +473,7 @@ Default shell for all CAC users is <code>bash</code>, but if your CAC account is
 
 === Software ===
 
-:* Compilers: gnu13 is now the default.
+:* Compilers: <s>gnu13</s> gnu14 is now the default.
 :** You likely want to recompile your code from source.
 :* Many version updates from OpenHPC and Rocky Linux repos.
 :** Check for the software you use to see if anything is missing, or for version issues.
@@ -483,8 +485,9 @@ Default shell for all CAC users is <code>bash</code>, but if your CAC account is
 :* Node feature lists updated to account for new and removed hardware.
 :* Some changes to QOS and resource and time limits; use commands like <code>sacctmgr</code> to view details.
 :* Job confinement now uses cgroups v2 (previously used v1).
-:* <code>/tmp</code> (which is also <code>$TMPDIR</code>) and <code>/var/tmp</code> are now in a private directory on local disk. It is only accessible from within the job, and is deleted when the job ends. It can no longer be used to store persistent data or to share data between different jobs. If you save your job output there, be sure to copy it to a persistent filesystem before your job ends. This is controlled by the [https://slurm.schedmd.com/archive/slurm-23.11.6/job_container.conf.html Slurm job_container/tmpfs plugin].
-:* <code>/dev/shm</code> (shared memory ramdisk) is also private for each job and deleted when the job ends, via the [https://slurm.schedmd.com/archive/slurm-23.11.6/job_container.conf.html Slurm job_container/tmpfs plugin].
+:* <code>/tmp</code> (which is also <code>$TMPDIR</code>) and <code>/var/tmp</code> are now in a private directory on local disk. It is only accessible from within the job, and is deleted when the job ends. It can no longer be used to store persistent data or to share data between different jobs. If you save your job output there, be sure to copy it to a persistent filesystem before your job ends. This is controlled by the [https://slurm.schedmd.com/archive/slurm-23.11.10/job_container.conf.html Slurm job_container/tmpfs plugin].
+:* <code>/dev/shm</code> (shared memory ramdisk) is also private for each job and deleted when the job ends, via the [https://slurm.schedmd.com/archive/slurm-23.11.10/job_container.conf.html Slurm job_container/tmpfs plugin].
+:* Added <code>/staging/</code> directory to compute nodes for local data that needs to be persistent across multiple jobs.
 :* If you use <code>srun --jobid</code> to run a new interactive shell within an existing job allocation, use <code>--overlap</code> (instead of <code>-s</code>, which was used in earlier versions). You no longer need to explicitly specify 0 GPUs or other GRES, as the overlap option can now handle those. 
 
 == Example Slurm Info Commands ==
@@ -518,15 +521,15 @@ Default shell for all CAC users is <code>bash</code>, but if your CAC account is
 :* '''Persistent connections.''' SSH connections to the head node become disconnected frequently (this will often either kill interactive jobs, or keep them holding resources while you might not know they're still running). You should generally edit your code locally, and run things with batch jobs, so this isn't a big problem. However, you can use <code>tmux</code> or <code>screen</code> to keep a session open even if you become disconnected (typically this is done on the head node). They have the additional advantage of terminal/window management. If you are running interactive jobs within a persistent terminal, remember that you will have to manually cancel the job, or end the session for the job to terminate if you're done before timeout. Another option is '''[https://mosh.org/ mosh]''', which will reconnect an SSH session as long as you keep the client window open (however, one downside is that the terminal you get doesn't have scrollback history).
 :* '''Resource allocation.''' Always reserve the max resources your job might use. Please make some effort to choose the amount of RAM (otherwise your job might crash), number of cores (usually 0.5 or 1 per thread, depending on workload), and time limit you actually need, with a bit of extra as a buffer. OTOH, try not to use excessive values because this makes it hard to schedule jobs efficiently. You can additionally restrict the RAM used by your program (at least on a per-process basis) from inside your job script with <code>ulimit -Sv</code>, or equivalently inside a python script with <code>resource.setrlimit()</code>, or externally with the <code>prlimit</code> command, especially if you want different limits per process (this might be necessary if your processes get killed by the kernel's OOM killer rather than adjusting its own RAM usage).
 :* '''Threads.''' If you have a multithreaded job, you might want to limit the number of threads to something like 1 or 2 per core reserved, or reserve one core per thread or two. The simplest way to do this is usually to use the <code>-c</code> with a value that is double the number of threads (e.g. if you want 4 cores/task, use <code>-c 8</code>). Slurm sees each core as being 2 CPUs due to hyperthreading, however, your program might not use hyperthreading well. Many multithreaded programs will default to the number of CPUs they see on the system, and are not aware of scheduled resources. We are now forcing CPU affinity, so jobs with too many threads should no longer interfere with other jobs (but might hurt their own performance).
-:* '''SIMD jobs / job arrays.''' If you are running many instances of the same job with different data or settings, please don't just launch tons of separate jobs in a loop. Use a [https://slurm.schedmd.com/archive/slurm-23.11.6/job_array.html job array] because they are easier to monitor, manage, and cancel. Be sure to set a slot limit (% notation) to avoid flooding the queue and allow others to use the resources too &mdash; as a rule of thumb, you should be using less than 25% of any in-demand resources such as GPUs. It's good for there to always be some idle resources in case someone needs to test something quickly, etc., using a small amount of resources. Also, please run such jobs at lower priority (using QOS or <code>--nice</code>) when possible, or otherwise communicate directly with other users in case there's a problem. See the [https://github.coecis.cornell.edu/ics-research/ics-cluster-script-examples ics-research/ics-cluster-script-examples repository on COECIS Github] for an example.
+:* '''SIMD jobs / job arrays.''' If you are running many instances of the same job with different data or settings, please don't just launch tons of separate jobs in a loop. Use a [https://slurm.schedmd.com/archive/slurm-23.11.10/job_array.html job array] because they are easier to monitor, manage, and cancel. Be sure to set a slot limit (% notation) to avoid flooding the queue and allow others to use the resources too &mdash; as a rule of thumb, you should be using less than 25% of any in-demand resources such as GPUs. It's good for there to always be some idle resources in case someone needs to test something quickly, etc., using a small amount of resources. Also, please run such jobs at lower priority (using QOS or <code>--nice</code>) when possible, or otherwise communicate directly with other users in case there's a problem. See the [https://github.coecis.cornell.edu/ics-research/ics-cluster-script-examples ics-research/ics-cluster-script-examples repository on COECIS Github] for an example.
 :* '''Job priority / nice.''' Please follow the guidelines for QOS level, and use <code>--nice</code> as applicable. Keep in mind that if everyone runs at the highest priority all the time, the priority levels will become useless. See above.
-:* '''Storage performance.''' For jobs with significant I/O requirements, please use the BeeGFS filesystem for input and output data, not $HOME. Single-pass data can be accessed on BeeGFS directly. If reading/writing data multiple times, it's probably best to work in $TMPDIR (copying input data and code at the start of the job, and copying results at the end); binaries (programs and libraries) will likely perform best if copied to $TMPDIR, or run from $HOME. This is because BeeGFS doesn't use the native page cache on the client side (even though the server-side caching is really good for access to the same data by multiple clients).
+:* '''Storage performance.''' For jobs with significant I/O requirements, please use the BeeGFS filesystem for input and output data, not $HOME. Single-pass data can be accessed on BeeGFS directly. If reading/writing data multiple times, it's probably best to work in $TMPDIR (copying input data and code at the start of the job, and copying results at the end); binaries (programs and libraries) will likely perform best if copied to $TMPDIR (or local staging if accessed from multiple jobs), or run from $HOME. This is because BeeGFS doesn't use the native page cache on the client side (even though the server-side caching is really good for access to the same data by multiple clients).
 :* '''$HOME I/O throttling.''' If you must access significant data from $HOME, please throttle the bandwidth if you have many jobs running at the same time. You can do this by using <code>rsync</code> to copy the data to/from the local $TMPDIR, with the <code>--bwlimit</code> option (instead of accessing the data directly, or copying it with <code>cp</code>). Note that the units are KB/s by default. $HOME is net network-limited at about 2GB/s from compute nodes (in aggregate), so make sure each job only uses a small fraction of this, depending on the number of jobs that might do so at the same time (keep in mind access by other users too). ''Saturating these network links can affect the performance of the scheduler, all jobs, and interactive use, even if it's not obvious that these access much data from there.''
 :* '''Interactive use.''' The recommended way to run interactive jobs is with <code>salloc</code>, within a persistent session (such as within a <code>tmux</code> session on the head node). It is best to do your code development and initial testing on your own desktop (with smaller datasets or models), and only use interactive jobs for final compatibility and script testing. Then run your real experiments using <code>sbatch</code> (using job arrays if applicable). 
 :** If you must work interactively, make sure you're running on a compute node (not the head node) with <code>salloc</code> (or <code>srun</code> might be suitable for some cases). 
 :*** Please be sure to '''exit your shell or <code>scancel</code> the job to release the resources''' when you're not actively using it (e.g. if you have a class, meeting, lunch, or go home for the night).
 :*** Be sure that your '''session has not been terminated when left open before running new tasks''', such as by checking the output of <code>hostname</code>, as this will result in tasks running on the head node, and possibly crashing the head node and making the cluster inaccessible. 
-:** If your ssh session to the head node gets disconnected, or if you close the window without exiting the job, please '''log back in and verify the job has terminated, and either cancel it or reconnect to the already running job (using [https://slurm.schedmd.com/archive/slurm-23.11.6/sattach.html sattach] or <code>srun --jobid</code>) as is appropriate; don't just start a new job while the old one is still holding resources'''. 
+:** If your ssh session to the head node gets disconnected, or if you close the window without exiting the job, please '''log back in and verify the job has terminated, and either cancel it or reconnect to the already running job (using [https://slurm.schedmd.com/archive/slurm-23.11.10/sattach.html sattach] or <code>srun --jobid</code>) as is appropriate; don't just start a new job while the old one is still holding resources'''. 
 :** Please don't choose an excessive time limit and leave your session open to hold resources. If you can't get resources you need for interactive use because someone has flooded the queue, you can ask them to cancel their jobs, and teach them to use job arrays, etc., correctly to avoid this.
 :* '''Interactive use with multiple windows.''' ''Warning: while the following are options, they don't all behave as you might expect (especially for jobs on multiple nodes, or with multiple job steps or tasks launched), and it's probably best to stick to a single <code>salloc</code> shell for all but the simplest interactive work.'' 
 :** If you work interactively, or want to interact with a batch job, you can first create your allocation with <code>salloc --no-shell</code>, start an interactive <code>salloc</code> as above, or launch a batch job with steps/tasks running as usual.

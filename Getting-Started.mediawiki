@@ -83,7 +83,7 @@ For example, you can detach from this session at any time with <code>Ctrl-b d</c
 You can compile your code and do other light organizational/prep tasks on the head node. Then, for example, you can do the following to start a one-hour interactive job with a small GPU, 2 cores (4 logical CPUs or hyperthreads) and open a bash pseudoterminal (or your default shell) for interactive work:
 
 <pre>
-[username@aida2 ~]$ salloc -p full -J inter-1g.10gb-demo -G 1g.10gb:1 -c 4 -N 1 -n 1 --mem=8000M -t 1:00:00
+[username@aida2 ~]$ salloc -p full -J inter-1g.10gb-demo -G 1g.10gb:1 -c 4 -N 1 -n 1 --mem=8192M -t 1:00:00
 </pre>
 
 The -N, -n, --mem, and -t values are optional here because they're actually the defaults; -J names the job so it's recognizable in the queue (also optional). 
@@ -113,7 +113,7 @@ logout
 Here's another example requesting a V100 GPU instead:
 
 <pre>
-[username@aida2 ~]$ salloc -p full -J inter-v100-demo -G v100:1 -c 4 -N 1 -n 1 --mem=8000M -t 1:00:00
+[username@aida2 ~]$ salloc -p full -J inter-v100-demo -G v100:1 -c 4 -N 1 -n 1 --mem=8192M -t 1:00:00
 [username@c0011 ~]$ nvidia-smi -L
 GPU 0: Tesla V100-PCIE-16GB (UUID: GPU-b3ec5356-f48f-6c65-570e-6dd50d74776c)
 [username@c0011 ~]$ exit
@@ -163,8 +163,8 @@ The following script will do the same as the above, plus print additional inform
 #SBATCH -c 4
 # Specify the resources should be assigned to a single task on one node.
 #SBATCH -N 1 -n 1
-# Request a total of 8GB RAM, about 2GB per requested CPU.
-#SBATCH --mem=8000M
+# Request a total of 8GB RAM, or 2GB per requested CPU.
+#SBATCH --mem=8192M
 # Request a walltime limit of 1 hour, which would also be the default.
 #SBATCH -t 1:00:00
 
@@ -206,7 +206,7 @@ SLURM_JOB_PARTITION = full
 SLURM_SUBMIT_HOST = aida.cac.cornell.edu
 SLURM_NTASKS = 1
 SLURM_CPUS_PER_TASK = 4
-SLURM_MEM_PER_NODE = 8000
+SLURM_MEM_PER_NODE = 8192
 SLURM_JOB_NUM_NODES = 1
 SLURM_GPUS = v100:1
 SLURM_JOB_NODELIST = c0012
@@ -233,8 +233,8 @@ Similar script in python (assumes you're in an environment with torch installed)
 #SBATCH -c 4
 # Specify the resources should be assigned to a single task on one node.
 #SBATCH -N 1 -n 1
-# Request a total of 8GB RAM, about 2GB per requested CPU.
-#SBATCH --mem=8000M
+# Request a total of 8GB RAM, or 2GB per requested CPU.
+#SBATCH --mem=8192M
 # Request a walltime limit of 1 hour, which would also be the default.
 #SBATCH -t 1:00:00
 
@@ -281,7 +281,7 @@ SLURM_JOB_PARTITION = full
 SLURM_SUBMIT_HOST = aida.cac.cornell.edu
 SLURM_NTASKS = 1
 SLURM_CPUS_PER_TASK = 4
-SLURM_MEM_PER_NODE = 8000
+SLURM_MEM_PER_NODE = 8192
 SLURM_JOB_NUM_NODES = 1
 SLURM_GPUS = v100:1
 SLURM_JOB_NODELIST = c0011
