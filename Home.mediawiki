@@ -1,7 +1,7 @@
 == AIDA General Information ==
 :* AIDA is a private cluster with restricted access to members of the '''rab38_0001''' project
 :* Head node:  '''aida.cac.cornell.edu''' accessed via ssh (aida2.cac.cornell.edu also works as an alias)
-:* Running [https://docs.rockylinux.org/release_notes/9_4/ Rocky 9.4] and built with [https://github.com/openhpc/ohpc/wiki/3.x OpenHPC 3.2] and [https://slurm.schedmd.com/archive/slurm-23.11.10/ Slurm 23.11.10]
+:* Running [https://docs.rockylinux.org/release_notes/9_4/ Rocky 9.4] and built with [https://github.com/openhpc/ohpc/wiki/3.x OpenHPC 3.2.1] and [https://slurm.schedmd.com/archive/slurm-23.11.10/ Slurm 23.11.10]
 :*  17 GPU nodes (most with additional access restriction):
 :** 6 with V100 GPUs (c0010-c0015)
 :** 6 with A100 GPUs (c0016-c0021)
