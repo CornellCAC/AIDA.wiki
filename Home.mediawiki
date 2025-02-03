@@ -158,7 +158,7 @@ See the [[AIDA Filesystems]] page for more information.
 
 == Scheduler ==
 :* The cluster scheduler is [https://slurm.schedmd.com/archive/slurm-23.11.10/ Slurm v23.11.10].
-:* See the [https://www.cac.cornell.edu/TechDocs/clusterinfo/slurm/ Slurm documentation page] for details.
+:* See the [https://portal.cac.cornell.edu/TechDocs/clusterinfo/slurm/ Slurm documentation page] for details.
 
 === Requesting GPUs ===
 
@@ -170,7 +170,7 @@ See the [[AIDA Filesystems]] page for more information.
 
     $ sinfo -o "%20N  %10c  %10m  %50G"
 
-:* See the [https://www.cac.cornell.edu/TechDocs/clusterinfo/slurm/#requesting-gpus Requesting GPUs] section for information on how to request GPUs on compute nodes for your jobs. There are multiple options to do this:
+:* See the [https://portal.cac.cornell.edu/TechDocs/clusterinfo/slurm/#requesting-gpus Requesting GPUs] section for information on how to request GPUs on compute nodes for your jobs. There are multiple options to do this:
 :** <code><nowiki>-G 1</nowiki></code> to request 1 GPU of any available type, total for this job (job should be flexible enough to work well with any size GPU).
 :** <code><nowiki>--gres=gpu:v100:<number of devices></nowiki></code> to request a certain number of V100 GPUs per node. 
 :** <code><nowiki>--gpus-per-task 1g.10gb:1</nowiki></code> to request 1 1g.10gb MIG instances per job task.
@@ -576,13 +576,16 @@ The main differences for <code>sh</code>'s legacy behavior are that a login shel
 :* One quirk of launching an interactive job with a non-login shell (which is likely the default behavior when using <code>salloc</code>) is that the <code>$HOSTNAME</code> env variable inherits the value from the head node rather than being set by the shell on the compute node (this is because it is set in /etc/profile, which is not executed); <code>sbatch</code> explicitly sets this as a special case when it sets SLURM environment variables. In general, you're probably better off using another method to get the hostname, like <code>$(hostname -s)</code>, but there could also be other differences between interactive and batch environments, depending on your shell.
 
 == Help ==
-:* Submit questions or requests at [https://www.cac.cornell.edu/help help] or by sending email to: [mailto:help@cac.cornell.edu help@cac.cornell.edu]. Please include AIDA in the subject area.
-:* Password resets and changes: https://www.cac.cornell.edu/services/myacct.aspx
+:* Submit questions or requests through a [https://rt.cac.cornell.edu/index.html help ticket] or by sending email to: [mailto:help@cac.cornell.edu help@cac.cornell.edu]. Please include AIDA in the subject area.
+:* [https://passwordreset.cac.cornell.edu/passwordreset/Passwordreset Password resets]
+:* Other support: [https://portal.cac.cornell.edu/ CAC portal] and [https://portal.cac.cornell.edu/techdocs/general/CACportal/ portal documentation]
 
 === Account requests ===
 
-To request an account on AIDA with prior permission of the cluster owner, fill out the CAC userid request form for the project:
+To request an account on AIDA with prior permission of the cluster owner, submit a CAC project join request for the rab38_0001 project:
 
-:* https://www.cac.cornell.edu/services/external/RequestCACid.aspx?ProjectID=rab38_0001
+:* [https://portal.cac.cornell.edu/Join-Project-request?project=rab38_0001 https://portal.cac.cornell.edu/Join-Project-request?project=rab38_0001]
 
-This is also necessary for continuing users who previously only had access through the bs54_0001 project (no longer used for AIDA access). For users without a NetID who have a CAC account on another project (including bs54_0001), a ticket must be submitted to CAC to have the user added to the rab38_0001 project manually.
+This is also necessary for continuing users who previously only had access through the bs54_0001 project (no longer used for AIDA access). 
+
+You will need to be logged into the portal to do this (and register if you're a new user). For existing CAC users, be sure to use the correct (same) institution and email when logging in through Globus. See the [https://portal.cac.cornell.edu/techdocs/general/CACportal/#portal-login portal login documentation].
