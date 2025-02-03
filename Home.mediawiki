@@ -586,6 +586,7 @@ To request an account on AIDA with prior permission of the cluster owner, submit
 
 :* [https://portal.cac.cornell.edu/Join-Project-request?project=rab38_0001 https://portal.cac.cornell.edu/Join-Project-request?project=rab38_0001]
 
-This is also necessary for continuing users who previously only had access through the bs54_0001 project (no longer used for AIDA access). 
+This is also necessary for continuing users who previously only had access through the bs54_0001 project (no longer used for AIDA access).
 
 You will need to be logged into the portal to do this (and register if you're a new user). For existing CAC users, be sure to use the correct (same) institution and email when logging in through Globus. See the [https://portal.cac.cornell.edu/techdocs/general/CACportal/#portal-login portal login documentation].
+
