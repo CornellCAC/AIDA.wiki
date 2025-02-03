@@ -11,7 +11,6 @@ This guide is intended to point you to resources to get started using the AIDA c
 == New accounts ==
 
 :* Submit a [https://github.com/CornellCAC/AIDA/wiki#account-requests new account request].
-:* For new CAC users, [https://www.cac.cornell.edu/services/myacct.aspx reset your password] once the account is created.
 :* Connect to the cluster head node from a terminal window with SSH: <code><nowiki>ssh <username>@aida.cac.cornell.edu</nowiki></code>.
 
 == Getting started guides ==
@@ -20,14 +19,14 @@ This guide is intended to point you to resources to get started using the AIDA c
 
 These CAC guides may be useful if this is your first time using an HPC cluster similar to those hosted by CAC, as well as for many other tools that might be new to you. Note that many of the details are cluster-dependent and you will need to make substitutions in many commands:
 
-:* [https://www.cac.cornell.edu/TechDocs/general/ CAC Getting Started on Private Clusters]
+:* [https://portal.cac.cornell.edu/techdocs/clusters/ CAC Private Clusters documentation]
 :* [https://cvw.cac.cornell.edu/topics CAC Virtual Workshops]
 
 === Slurm ===
 
 :* [https://slurm.schedmd.com/archive/slurm-23.11.6/quickstart.html Slurm quick start]
 :* [https://slurm.schedmd.com/archive/slurm-23.11.6/tutorials.html Slurm video tutorials]
-:* [https://www.cac.cornell.edu/TechDocs/clusterinfo/slurm/ CAC's Slurm overview]
+:* [https://portal.cac.cornell.edu/techdocs/clusterinfo/slurm/ CAC's Slurm overview] and [https://portal.cac.cornell.edu/techdocs/clusterinfo/slurmQS/ CAC's Slurm quick start]
 
 == Using git ==
 
