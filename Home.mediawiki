@@ -99,6 +99,13 @@ The '''regular''' partition includes nodes open to all cluster users (including 
 |-
 |}
 
+==== Hardware Special Conditions ====
+Node c0010 has a bad RAM DIMM, reducing total RAM to 640GB and reducing performance.
+
+Node c0015 seems to be continuously throttling CPU clock speed on one socket due to a problem with a temperature sensor, and therefore will not have the expected performance.
+
+Avoid nodes c0010 and c0015 if you need accurate timing info or otherwise require consistent performance.
+
 === Networking ===
 
 {| border="1" cellspacing="0" cellpadding="10"
@@ -517,7 +524,7 @@ Default shell for all CAC users is <code>bash</code>, but if your CAC account is
 : sacctmgr show assoc
 
 == Rules, Tips, and Best Practices ==
-:* '''Head node.''' Don't run jobs on the head node, as it can make things unresponsive for other users or in the worst case take down the whole cluster. It's ok to compile code, scan files, and do other minor administrative tasks on the head node though.
+:* '''Head node.''' Don't run jobs on the head node, as it can make things unresponsive for other users or in the worst case take down the whole cluster. It's ok to compile code, scan files, and do other minor administrative tasks on the head node though (excluding remote IDEs like vscode, which should not be run on the head node).
 :* '''Persistent connections.''' SSH connections to the head node become disconnected frequently (this will often either kill interactive jobs, or keep them holding resources while you might not know they're still running). You should generally edit your code locally, and run things with batch jobs, so this isn't a big problem. However, you can use <code>tmux</code> or <code>screen</code> to keep a session open even if you become disconnected (typically this is done on the head node). They have the additional advantage of terminal/window management. If you are running interactive jobs within a persistent terminal, remember that you will have to manually cancel the job, or end the session for the job to terminate if you're done before timeout. Another option is '''[https://mosh.org/ mosh]''', which will reconnect an SSH session as long as you keep the client window open (however, one downside is that the terminal you get doesn't have scrollback history).
 :* '''Resource allocation.''' Always reserve the max resources your job might use. Please make some effort to choose the amount of RAM (otherwise your job might crash), number of cores (usually 0.5 or 1 per thread, depending on workload), and time limit you actually need, with a bit of extra as a buffer. OTOH, try not to use excessive values because this makes it hard to schedule jobs efficiently. You can additionally restrict the RAM used by your program (at least on a per-process basis) from inside your job script with <code>ulimit -Sv</code>, or equivalently inside a python script with <code>resource.setrlimit()</code>, or externally with the <code>prlimit</code> command, especially if you want different limits per process (this might be necessary if your processes get killed by the kernel's OOM killer rather than adjusting its own RAM usage).
 :* '''Threads.''' If you have a multithreaded job, you might want to limit the number of threads to something like 1 or 2 per core reserved, or reserve one core per thread or two. The simplest way to do this is usually to use the <code>-c</code> with a value that is double the number of threads (e.g. if you want 4 cores/task, use <code>-c 8</code>). Slurm sees each core as being 2 CPUs due to hyperthreading, however, your program might not use hyperthreading well. Many multithreaded programs will default to the number of CPUs they see on the system, and are not aware of scheduled resources. We are now forcing CPU affinity, so jobs with too many threads should no longer interfere with other jobs (but might hurt their own performance).
