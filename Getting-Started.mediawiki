@@ -2,7 +2,7 @@
 
 This guide is intended to point you to resources to get started using the AIDA cluster, and to address issues new users often encounter.
 
-:* '''Don't run anything resource-intensive (significant RAM or CPU usage) directly on the head node.''' Things like compiling code, data transfers, single-threaded data pre-processing, and installing software in your own virtual environments are ok.
+:* '''Don't run anything resource-intensive (significant RAM or CPU usage) directly on the head node.''' Things like compiling code, data transfers, and installing software in your own virtual environments are ok, but please avoid things like remote IDEs (such as vscode) even for code editing, Jupyter notebooks, etc., which should only be run on compute nodes.
 :* Please be sure to carefully review the [[Home|main documentation]] before signficant usage. 
 :* Also be sure to review additional documentation sources on Slurm (and other related systems) if you don't already have a lot of experience with it. 
 :* Read or ask about the implications of filesystem performance before running I/O intensive jobs.
