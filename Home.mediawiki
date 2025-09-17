@@ -100,9 +100,9 @@ The '''regular''' partition includes nodes open to all cluster users (including 
 |}
 
 ==== Hardware Special Conditions ====
-Node c0010 has a bad RAM DIMM, reducing total RAM to 640GB and reducing performance.
+Node c0010 has 2 bad RAM DIMMs, reducing total RAM to 640GB and reducing performance.
 
-Node c0015 seems to be continuously throttling CPU clock speed on one socket due to a problem with a temperature sensor, and therefore will not have the expected performance.
+Node c0015 seems to be continuously throttling CPU clock speed on one socket due to a problem with a temperature sensor, and therefore will not have the expected performance. It is also missing the main system SSD, and is running with reduced /tmp and swap space (it is theoretically possible, though unlikely, for a job to exhause swap space and crash the node due to the way swap constraints are calculated in the slurm configuration). 
 
 Avoid nodes c0010 and c0015 if you need accurate timing info or otherwise require consistent performance.
 
