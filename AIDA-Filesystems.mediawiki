@@ -167,8 +167,8 @@ These measurements were made while the arrays were near empty, so write performa
 
 BeeGFS has optional settings that might be of interest on our cluster. In most cases, the defaults were kept, but we can consider changing them if there's a need.
 
-:* storeClientACLs (Disabled). More granular controls for setting access permissions on files; BeeGFS can use the ACL mechanism supported by the underlying metadata filesystem and client. Note that ACLs would be lost copying files between this and the /home NFS share, for example. Currently, the underlying metadata filesystems are ext4 (with ACLs supported by default).
-:* sysAllowUserSetPattern (Disabled). Lets users change the stiping pattern, storage pool, and mirroring status of individual directories of files. This requires a bit of extra knowledge of the system to use.
+:* storeClientACLs (Enabled). More granular controls for setting access permissions on files; BeeGFS can use the ACL mechanism supported by the underlying metadata filesystem and client. This was enabled 10/23/2025, and should now be supported both on BeeGFS and in home directories. 
+:* sysAllowUserSetPattern (Disabled). Lets users change the striping pattern, storage pool, and mirroring status of individual directories of files. This requires a bit of extra knowledge of the system to use.
 :* tuneUseGlobalAppendLocks/tuneUseGlobalFileLocks (Disabled). Would make file locking work for concurrent access from multiple clients work the way it does locally.
 
 == OpenHPC modules ==
@@ -187,7 +187,7 @@ This directory is on a RAID1 pair of SATA SSD drives on the head node, and there
 
 == Permissions ==
 
-ACL support is not currently enabled on any AIDA filesystem shares (though it might be available for local access), so this is limited to regular POSIX permissions.
+ACL support is enabled both on the home directory filesystem, and on BeeGFS, so <code>setfacl</code> and <code>getfacl</code> can be used in addition to regular POSIX permissions. It is still preferable to create CAC user groups to manage shared permissions, and avoid long lists of individual permissions on large amounts of files, but it might be reasonable to give a couple individuals write access to specific files or directories to supplement group permissions, or to use ACLs to give different permissions to a couple different groups, for example. You might also find it useful to apply simple default ACLs to a directory to be inherited by new files created under it.
 
 The default umask is 0022, which means the default permissions on files and directories you create will be such at everyone can read them, and only the owner can write to them. If you want this to generally be different, you can change your own umask in <code>~/.bashrc</code> or equivalent.
 
