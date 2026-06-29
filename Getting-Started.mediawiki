@@ -24,8 +24,8 @@ These CAC guides may be useful if this is your first time using an HPC cluster s
 
 === Slurm ===
 
-:* [https://slurm.schedmd.com/archive/slurm-23.11.6/quickstart.html Slurm quick start]
-:* [https://slurm.schedmd.com/archive/slurm-23.11.6/tutorials.html Slurm video tutorials]
+:* [https://slurm.schedmd.com/archive/slurm-25.11.4/quickstart.html Slurm quick start]
+:* [https://slurm.schedmd.com/archive/slurm-25.11.4/tutorials.html Slurm video tutorials]
 :* [https://portal.cac.cornell.edu/techdocs/clusterinfo/slurm/ CAC's Slurm overview] and [https://portal.cac.cornell.edu/techdocs/clusterinfo/slurmQS/ CAC's Slurm quick start]
 
 == Using git ==
@@ -61,7 +61,7 @@ To make things a bit safer, you can add a password to the keypair, and use ssh-a
 
 === Interactive work ===
 
-''The [https://slurm.schedmd.com/archive/slurm-23.11.6/faq.html#prompt Slurm FAQ] now recommends using <code>salloc</code> for interactive jobs instead of <code>srun --pty</code>.''
+''The [https://slurm.schedmd.com/archive/slurm-25.11.4/faq.html#prompt Slurm FAQ] now recommends using <code>salloc</code> for interactive jobs instead of <code>srun --pty</code>.''
 
 When using <code><nowiki>salloc</nowiki></code> in this way for interactive work, your terminal session will be blocked and wait until the requested resources are available. Canceling the command, closing the parent shell, or exiting will cancel the job request as well (though certain conditions will prevent this, so you should always use a command like <code><nowiki>squeue</nowiki></code> or check the console output to verify that it was canceled or terminated).
 
