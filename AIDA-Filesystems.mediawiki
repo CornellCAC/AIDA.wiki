@@ -38,7 +38,7 @@ It's usually better to use this for intermediate files where possible, rather th
 
 If you are doing a lot of small reads or writes, or doing multiple passes over your data, then it is probably best to copy your input to <code>$TMPDIR</code>, do your work there, and copy your results back out to BeeGFS. If you're doing a single pass through your data or writing all your output in one shot at the end, then it's fine to work directly on BeeGFS.
 
-<code>/tmp</code> is private to each job (not visible from other jobs, even those run by the same user) and is deleted when the job ends. This is controlled by the [https://slurm.schedmd.com/archive/slurm-23.11.6/job_container.conf.html Slurm job_container/tmpfs plugin]. <code>/var/tmp</code> and <code>/dev/shm</code> are also handled this way.
+<code>/tmp</code> is private to each job (not visible from other jobs, even those run by the same user) and is deleted when the job ends. This is controlled by the [https://slurm.schedmd.com/archive/slurm-25.11.4/job_container.conf.html Slurm job_container/tmpfs plugin]. <code>/var/tmp</code> and <code>/dev/shm</code> are also handled this way.
 
 == Locally staged data ==
 
@@ -199,7 +199,7 @@ If you want others to be able to create and modify, but not delete or rename, fi
 
 :* '''Home directories:''' The parent directory <code>/home/fs01/</code> is world-readable, so everyone can see the list of users with home directories. Each user's home directory is by default only accessible by the owner (and root).
 :* '''BeeGFS:''' The top-level directory for each of the four top-level data directories (<code><nowiki>/mnt/beegfs/[bulk|fast]/[mirror|stripe]/</nowiki></code>) is world-writable with sticky enabled. This means anyone can create new directories and files, but then the owner and root are the only ones who can rename or delete them. This is not inherited by child directories, nor are permissions, etc. Setgid is not set, so group ownership is not inherited.
-:* '''TMP:''' This directory is private to each job, not visible to other users or other jobs from the same user, and is deleted when the job ends. It is controlled by the [https://slurm.schedmd.com/archive/slurm-23.11.6/job_container.conf.html Slurm job_container/tmpfs plugin]. So are <code>/var/tmp</code> and <code>/dev/shm</code>.
+:* '''TMP:''' This directory is private to each job, not visible to other users or other jobs from the same user, and is deleted when the job ends. It is controlled by the [https://slurm.schedmd.com/archive/slurm-25.11.4/job_container.conf.html Slurm job_container/tmpfs plugin]. So are <code>/var/tmp</code> and <code>/dev/shm</code>.
 
 === Groups ===
 
