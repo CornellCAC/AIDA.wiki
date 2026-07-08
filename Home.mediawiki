@@ -3,7 +3,7 @@
 :* Head node:  '''aida.cac.cornell.edu''' accessed via ssh (aida2.cac.cornell.edu also works as an alias)
 :* Running [https://docs.rockylinux.org/release_notes/9_8/ Rocky 9.8] and built with [https://github.com/openhpc/ohpc/wiki/3.x OpenHPC 3.5] and [https://slurm.schedmd.com/archive/slurm-25.11.4/ Slurm 25.11.4]
 :*  <s>17</s> 16 GPU nodes (most with additional access restriction):
-:** <s>6</s> 4 with V100 GPUs <s>(c0010-c0015)</s> (c0011-c0014)
+:** <s>6</s> 5 with V100 GPUs <s>(c0010-c0015)</s> (c0011-c0015)
 :** 6 with A100 GPUs (c0016-c0021)
 :** 5 with H100 GPUs (c0001-c0005)
 :*  4 CPU-only nodes (c0006-c0009)
@@ -73,17 +73,17 @@ The '''regular''' partition includes nodes open to all cluster users (including 
 | AVX-512
 | On
 |-
-| <s>full</s>
-| <s>c0015</s>
-| <s>Xeon 6154</s>
-| <s>2:18:2</s>
-| <s>3.0 GHz</s>
-| <s>(2) V100-16GB</s>
-| <s>1.5 TB</s>
-| <s>535 GB</s>
-| <s>700 GB</s>
-| <s>AVX-512</s>
-| <s>On</s>
+| full
+| c0015
+| Xeon 6154
+| 2:18:2
+| 3.0 GHz
+| (2) V100-16GB
+| 1.5 TB
+| 535 GB
+| 700 GB
+| AVX-512
+| On
 |-
 | full
 | c00[16-21]
@@ -100,7 +100,7 @@ The '''regular''' partition includes nodes open to all cluster users (including 
 |}
 
 ==== Hardware Special Conditions ====
-Nodes c0010 and c0015 are no longer working. 
+Node c0010 is no longer working. 
 
 === Networking ===
 
